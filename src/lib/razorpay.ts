@@ -1,7 +1,7 @@
 import Razorpay from "razorpay";
 import crypto from "crypto";
 import dbConnect from "@/lib/db/mongodb";
-import { Product } from "@/lib/schemas";
+import { Product, Coupon } from "@/lib/schemas";
 import { getProductById, getAllCatalogProducts } from "@/data/categories";
 
 export interface CheckoutItemInput {
@@ -48,7 +48,7 @@ export function getRazorpayClient() {
 
 /**
  * Validates and recalculates product prices strictly on the server-side.
- * Accurately applies SKU-locked coupon discounts to matching products.
+ * Accurately applies coupon discounts to matching products.
  */
 export async function calculateVerifiedOrder(
   cartItems: CheckoutItemInput[],
@@ -126,7 +126,7 @@ export async function calculateVerifiedOrder(
     });
   }
 
-  // 4. Validate and calculate SKU-locked Coupon Discount
+  // 4. Validate and calculate Coupon Discount
   let couponDiscount = 0;
   let cleanCouponCode = "";
   let couponAppliedProductId = "";
@@ -134,29 +134,70 @@ export async function calculateVerifiedOrder(
   if (couponCode && typeof couponCode === "string" && couponCode.trim()) {
     cleanCouponCode = couponCode.trim().toUpperCase();
     try {
-      const dbCouponProduct = (await Product.findOne({
-        couponCode: { $regex: new RegExp(`^${cleanCouponCode}$`, "i") },
-        couponIsActive: { $ne: false },
+      // 4a. Check modern Coupon collection
+      const couponDoc = (await Coupon.findOne({
+        code: { $regex: new RegExp(`^${cleanCouponCode.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
+        isActive: { $ne: false },
       }).lean()) as {
         id?: string;
-        title?: string;
-        couponDiscountType?: "percentage" | "flat";
-        couponDiscountValue?: number;
+        code?: string;
+        discountType?: "percentage" | "flat";
+        discountValue?: number;
+        minOrderAmount?: number;
+        appliesToAll?: boolean;
+        productIds?: string[];
       } | null;
 
-      if (dbCouponProduct && dbCouponProduct.id) {
-        // Find matching item in cart
-        const matchingItem = verifiedItems.find(
-          (it) => it.productId.toLowerCase() === dbCouponProduct.id?.toLowerCase()
-        );
+      if (couponDoc && couponDoc.code) {
+        const cartSubtotal = verifiedItems.reduce((acc, it) => acc + it.price * it.quantity, 0);
+        const minReq = Number(couponDoc.minOrderAmount) || 0;
 
-        if (matchingItem) {
-          couponAppliedProductId = dbCouponProduct.id;
-          const discVal = Number(dbCouponProduct.couponDiscountValue) || 0;
-          if (dbCouponProduct.couponDiscountType === "percentage") {
-            couponDiscount = Math.round((matchingItem.price * matchingItem.quantity) * (discVal / 100));
+        if (minReq === 0 || cartSubtotal >= minReq) {
+          let matchingItems: VerifiedItem[] = [];
+          if (couponDoc.appliesToAll) {
+            matchingItems = verifiedItems;
           } else {
-            couponDiscount = Math.min(discVal, matchingItem.price * matchingItem.quantity);
+            const eligibleSet = new Set((couponDoc.productIds || []).map((id) => String(id).trim().toLowerCase()));
+            matchingItems = verifiedItems.filter((it) => eligibleSet.has(String(it.productId).trim().toLowerCase()));
+          }
+
+          if (matchingItems.length > 0) {
+            const matchingSubtotal = matchingItems.reduce((acc, it) => acc + it.price * it.quantity, 0);
+            const discVal = Number(couponDoc.discountValue) || 0;
+            if (couponDoc.discountType === "percentage") {
+              couponDiscount = Math.round(matchingSubtotal * (discVal / 100));
+            } else {
+              couponDiscount = Math.min(discVal, matchingSubtotal);
+            }
+            couponDiscount = Math.max(0, Math.min(couponDiscount, matchingSubtotal));
+            couponAppliedProductId = couponDoc.appliesToAll ? "ALL" : matchingItems.map((it) => it.productId).join(",");
+          }
+        }
+      } else {
+        // 4b. Fallback to legacy Product coupon
+        const dbCouponProduct = (await Product.findOne({
+          couponCode: { $regex: new RegExp(`^${cleanCouponCode.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
+          couponIsActive: { $ne: false },
+        }).lean()) as {
+          id?: string;
+          title?: string;
+          couponDiscountType?: "percentage" | "flat";
+          couponDiscountValue?: number;
+        } | null;
+
+        if (dbCouponProduct && dbCouponProduct.id) {
+          const matchingItem = verifiedItems.find(
+            (it) => it.productId.toLowerCase() === dbCouponProduct.id?.toLowerCase()
+          );
+
+          if (matchingItem) {
+            couponAppliedProductId = dbCouponProduct.id;
+            const discVal = Number(dbCouponProduct.couponDiscountValue) || 0;
+            if (dbCouponProduct.couponDiscountType === "percentage") {
+              couponDiscount = Math.round((matchingItem.price * matchingItem.quantity) * (discVal / 100));
+            } else {
+              couponDiscount = Math.min(discVal, matchingItem.price * matchingItem.quantity);
+            }
           }
         }
       }

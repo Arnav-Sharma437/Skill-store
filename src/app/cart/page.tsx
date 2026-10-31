@@ -53,7 +53,9 @@ export default function CartPage() {
     discount: number;
     discountType: "percentage" | "flat";
     discountValue: number;
-    matchingProductId: string;
+    appliesToAll?: boolean;
+    matchingProductIds?: string[];
+    matchingProductId?: string;
     matchingProductTitle: string;
   } | null>(null);
 
@@ -107,32 +109,55 @@ export default function CartPage() {
     };
   }, [session]);
 
+  // Auto-fill coupon if provided in query URL (e.g. from Product page)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlCoupon = urlParams.get("coupon");
+      if (urlCoupon && !appliedCoupon) {
+        setCouponInput(urlCoupon.trim().toUpperCase());
+      }
+    }
+  }, [appliedCoupon]);
+
   // Recalculate or invalidate applied coupon when cart items change
   useEffect(() => {
     if (!appliedCoupon) return;
 
-    const matchingItem = cart.find(
-      (item) => (item.productId || item.id).toLowerCase() === appliedCoupon.matchingProductId.toLowerCase()
-    );
+    let matchingItems = cart;
+    if (!appliedCoupon.appliesToAll) {
+      const validIds = new Set(
+        (appliedCoupon.matchingProductIds || [appliedCoupon.matchingProductId || ""])
+          .filter(Boolean)
+          .map((id) => id.toLowerCase())
+      );
+      matchingItems = cart.filter((item) =>
+        validIds.has((item.productId || item.id).toLowerCase())
+      );
+    }
 
-    if (!matchingItem) {
+    if (matchingItems.length === 0) {
       setAppliedCoupon(null);
       setCouponSuccess(null);
       setCouponError(
-        `Coupon "${appliedCoupon.code}" was removed because "${appliedCoupon.matchingProductTitle}" is no longer in the cart.`
+        `Coupon "${appliedCoupon.code}" was removed because eligible product(s) are no longer in the cart.`
       );
       return;
     }
 
-    // Recalculate discount based on updated quantity
-    const itemSubtotal = matchingItem.price * matchingItem.quantity;
+    // Recalculate discount based on matching items
+    const matchingSubtotal = matchingItems.reduce(
+      (acc, item) => acc + item.price * item.quantity,
+      0
+    );
+
     let newDiscount = 0;
     if (appliedCoupon.discountType === "percentage") {
-      newDiscount = Math.round(itemSubtotal * (appliedCoupon.discountValue / 100));
+      newDiscount = Math.round(matchingSubtotal * (appliedCoupon.discountValue / 100));
     } else {
-      newDiscount = Math.min(appliedCoupon.discountValue, itemSubtotal);
+      newDiscount = Math.min(appliedCoupon.discountValue, matchingSubtotal);
     }
-    newDiscount = Math.max(0, Math.min(newDiscount, itemSubtotal));
+    newDiscount = Math.max(0, Math.min(newDiscount, matchingSubtotal));
 
     if (newDiscount !== appliedCoupon.discount) {
       setAppliedCoupon((prev) => (prev ? { ...prev, discount: newDiscount } : null));
@@ -171,11 +196,17 @@ export default function CartPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
+        const eligibleIds = data.appliedProductId === "ALL"
+          ? []
+          : String(data.appliedProductId || "").split(",").map((s: string) => s.trim().toLowerCase());
+
         setAppliedCoupon({
           code: data.couponCode,
           discount: data.discountAmount,
           discountType: data.discountType,
           discountValue: data.discountValue,
+          appliesToAll: Boolean(data.appliesToAll),
+          matchingProductIds: eligibleIds,
           matchingProductId: data.appliedProductId,
           matchingProductTitle: data.appliedProductTitle,
         });

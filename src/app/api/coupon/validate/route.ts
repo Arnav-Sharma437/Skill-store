@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
-import { Product } from "@/lib/schemas";
+import { Product, Coupon } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -34,9 +34,96 @@ export async function POST(req: NextRequest) {
 
     await connectToDatabase();
 
-    // Find the product in DB that has this coupon code configured and active
+    // 1. Check in modern Coupon collection first
+    const couponDoc = await Coupon.findOne({
+      code: { $regex: new RegExp(`^${rawCoupon.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
+      isActive: { $ne: false },
+    }).lean() as {
+      id: string;
+      code: string;
+      discountType: "percentage" | "flat";
+      discountValue: number;
+      minOrderAmount?: number;
+      appliesToAll?: boolean;
+      productIds?: string[];
+      isActive?: boolean;
+    } | null;
+
+    if (couponDoc && couponDoc.code) {
+      const cartSubtotal = items.reduce(
+        (acc, it) => acc + (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1),
+        0
+      );
+
+      // Check minimum order amount if configured
+      if (couponDoc.minOrderAmount && couponDoc.minOrderAmount > 0 && cartSubtotal < couponDoc.minOrderAmount) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Coupon "${couponDoc.code}" requires a minimum cart value of ₹${couponDoc.minOrderAmount.toLocaleString("en-IN")}. Current total is ₹${cartSubtotal.toLocaleString("en-IN")}.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // Check eligible items
+      let matchingItems: CartItemInput[] = [];
+      if (couponDoc.appliesToAll) {
+        matchingItems = items;
+      } else {
+        const eligibleSet = new Set((couponDoc.productIds || []).map((id) => String(id).trim().toLowerCase()));
+        matchingItems = items.filter((it) => eligibleSet.has(String(it.id).trim().toLowerCase()));
+      }
+
+      if (matchingItems.length === 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Coupon "${couponDoc.code}" is valid only for selected products. Please add the eligible product(s) to your cart to redeem this coupon.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // Calculate discount on matching items
+      const matchingSubtotal = matchingItems.reduce(
+        (acc, it) => acc + (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1),
+        0
+      );
+
+      const discountType = couponDoc.discountType === "percentage" ? "percentage" : "flat";
+      const discountValue = Number(couponDoc.discountValue) || 0;
+
+      let discountAmount = 0;
+      if (discountType === "percentage") {
+        discountAmount = Math.round(matchingSubtotal * (discountValue / 100));
+      } else {
+        discountAmount = Math.min(discountValue, matchingSubtotal);
+      }
+      discountAmount = Math.max(0, Math.min(discountAmount, matchingSubtotal));
+
+      const appliedProductTitle = couponDoc.appliesToAll
+        ? "All Products in Cart"
+        : matchingItems.length === 1
+          ? (matchingItems[0].title || "Selected Product")
+          : `${matchingItems.length} Selected Products`;
+
+      return NextResponse.json({
+        success: true,
+        couponCode: couponDoc.code,
+        appliesToAll: Boolean(couponDoc.appliesToAll),
+        appliedProductId: couponDoc.appliesToAll ? "ALL" : matchingItems.map((m) => m.id).join(","),
+        appliedProductTitle,
+        discountType,
+        discountValue,
+        discountAmount,
+        message: `Coupon "${couponDoc.code}" applied successfully! ₹${discountAmount.toLocaleString("en-IN")} discount added on ${appliedProductTitle}.`,
+      });
+    }
+
+    // 2. Fallback check for legacy SKU-locked coupon stored directly on Product doc
     const matchedProduct = await Product.findOne({
-      couponCode: { $regex: new RegExp(`^${rawCoupon}$`, "i") },
+      couponCode: { $regex: new RegExp(`^${rawCoupon.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
       couponIsActive: { $ne: false },
     }).lean() as {
       id: string;
@@ -59,7 +146,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check if the cart contains the specific product SKU that this coupon is locked to
+    // Check if the cart contains the specific product SKU
     const targetProductId = matchedProduct.id.toLowerCase();
     const matchingCartItem = items.find(
       (it) => String(it.id).trim().toLowerCase() === targetProductId
@@ -94,7 +181,6 @@ export async function POST(req: NextRequest) {
       discountAmount = Math.min(discountValue, itemSubtotal);
     }
 
-    // Ensure discount amount is at least 0 and doesn't exceed item subtotal
     discountAmount = Math.max(0, Math.min(discountAmount, itemSubtotal));
 
     return NextResponse.json({

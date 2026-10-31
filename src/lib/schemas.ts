@@ -316,7 +316,40 @@ const HomeSettingsSchema = new Schema(
   { timestamps: true }
 );
 
+// Coupon Interface
+export interface ICoupon extends Document {
+  id: string;
+  code: string;
+  description?: string;
+  discountType: "percentage" | "flat";
+  discountValue: number;
+  minOrderAmount?: number;
+  appliesToAll: boolean;
+  productIds: string[];
+  isActive: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const CouponSchema: Schema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    code: { type: String, required: true, unique: true, uppercase: true, trim: true },
+    description: { type: String, default: "" },
+    discountType: { type: String, enum: ["percentage", "flat"], default: "flat" },
+    discountValue: { type: Number, required: true, default: 0 },
+    minOrderAmount: { type: Number, default: 0 },
+    appliesToAll: { type: Boolean, default: false },
+    productIds: { type: [String], default: [] },
+    isActive: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
 // Exports
+export const Coupon: Model<ICoupon> =
+  mongoose.models.Coupon || mongoose.model<ICoupon>("Coupon", CouponSchema);
+
 export const Product: Model<IProduct> =
   mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);
 
