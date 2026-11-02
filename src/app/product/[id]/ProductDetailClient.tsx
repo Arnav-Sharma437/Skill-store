@@ -949,6 +949,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                   </button>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     max={maxAllowedQty}
                     value={quantity}
