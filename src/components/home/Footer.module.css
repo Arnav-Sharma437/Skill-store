@@ -180,8 +180,15 @@
 .copyrightBar {
   background: #0b1a3d;
   padding: 16px 0;
-  text-align: center;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.copyrightContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .copyrightText {
@@ -190,6 +197,26 @@
   color: #94a3b8;
   margin: 0;
   letter-spacing: 0.5px;
+}
+
+.developerText {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin: 0;
+  letter-spacing: 0.3px;
+}
+
+.developerLink {
+  color: #ffd300;
+  font-weight: 750;
+  text-decoration: none;
+  transition: all var(--transition-fast) ease;
+}
+
+.developerLink:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 @media (max-width: 1024px) {
@@ -217,5 +244,11 @@
   .container {
     flex-direction: column;
     gap: 24px;
+  }
+  .copyrightContainer {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    justify-content: center;
   }
 }
