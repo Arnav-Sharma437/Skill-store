@@ -6068,7 +6068,7 @@ export default function AdminDashboard() {
                   }}>
                     <span>🌐</span>
                     <span>
-                      <strong>All Products Mode:</strong> This coupon will be visible and applicable across every product in the catalog.
+                      <strong>All Products Mode:</strong> This coupon applies across every product at checkout (hidden from public website pages; share code directly with selected customers).
                     </span>
                   </div>
                 ) : (

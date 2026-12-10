@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import { Product, Coupon } from "@/lib/schemas";
+import { Product } from "@/lib/schemas";
 import { getProductById, getAllCatalogProducts } from "@/data/categories";
 import { HOME_PRODUCTS } from "@/data/home";
 
@@ -100,39 +100,6 @@ export async function GET(req: NextRequest, { params }: Params) {
     }
 
     if (productDoc) {
-      try {
-        const prodId = String(productDoc.id || cleanId).toLowerCase();
-        const activeCoupons = await Coupon.find({ isActive: { $ne: false } }).sort({ createdAt: -1 }).lean();
-        const matchedCoupon = activeCoupons.find((c) => {
-          if (c.appliesToAll) return true;
-          return Array.isArray(c.productIds) && c.productIds.some((p: string) => String(p).toLowerCase() === prodId);
-        });
-
-        if (matchedCoupon) {
-          productDoc.coupon = {
-            id: matchedCoupon.id,
-            code: matchedCoupon.code,
-            description: matchedCoupon.description || "",
-            discountType: matchedCoupon.discountType,
-            discountValue: matchedCoupon.discountValue,
-            minOrderAmount: matchedCoupon.minOrderAmount || 0,
-            appliesToAll: matchedCoupon.appliesToAll,
-          };
-        } else if (productDoc.couponCode && productDoc.couponIsActive !== false) {
-          productDoc.coupon = {
-            id: productDoc.id,
-            code: productDoc.couponCode,
-            description: "",
-            discountType: productDoc.couponDiscountType || "flat",
-            discountValue: productDoc.couponDiscountValue || 0,
-            minOrderAmount: productDoc.couponMinOrderAmount || 0,
-            appliesToAll: false,
-          };
-        }
-      } catch (couponLookupErr) {
-        console.warn("Product coupon lookup error:", couponLookupErr);
-      }
-
       return NextResponse.json(
         { success: true, data: productDoc },
         { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }

@@ -66,15 +66,6 @@ interface ProductData {
   sizes?: string[];
   styles?: string[];
   variants?: ProductVariant[];
-  coupon?: {
-    id?: string;
-    code: string;
-    description?: string;
-    discountType: "percentage" | "flat";
-    discountValue: number;
-    minOrderAmount?: number;
-    appliesToAll?: boolean;
-  };
 }
 
 export default function ProductDetailClient({ initialId }: { initialId?: string }) {
@@ -91,7 +82,6 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
-  const [copiedCoupon, setCopiedCoupon] = useState(false);
   const recentSliderRef = useRef<HTMLDivElement>(null);
 
   const scrollRecentSlider = (direction: "left" | "right") => {
@@ -274,19 +264,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
           sizes: Array.isArray(d.sizes) ? d.sizes : [],
           styles: Array.isArray(d.styles) ? d.styles : [],
           variants: Array.isArray(d.variants) ? d.variants : [],
-          coupon: d.coupon && typeof d.coupon === "object" ? (d.coupon as ProductData["coupon"]) : undefined,
         };
-
-        if (!d.coupon) {
-          fetch(`/api/coupons?productId=${encodeURIComponent(cleanId)}`)
-            .then((res) => res.json())
-            .then((cJson) => {
-              if (isMounted && cJson.success && cJson.coupon) {
-                setProduct((prev) => (prev ? { ...prev, coupon: cJson.coupon } : null));
-              }
-            })
-            .catch(() => {});
-        }
 
         setProduct(normalized);
         let initialImage = normalized.imageUrl;
@@ -760,45 +738,6 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                 <span className={styles.reviewsCount}>({totalReviewsCount} Verified Customer {totalReviewsCount === 1 ? "Review" : "Reviews"})</span>
               </div>
 
-              {/* Coupon Offer Card if configured for this product */}
-              {product.coupon && product.coupon.code && (
-                <div className={styles.couponOfferBox}>
-                  <div className={styles.couponOfferBadge}>
-                    <span className={styles.couponTagIcon}>🎟️</span>
-                    <div className={styles.couponOfferContent}>
-                      <div className={styles.couponOfferTitle}>
-                        Special Discount Coupon Available
-                      </div>
-                      <div className={styles.couponOfferDesc}>
-                        Use code <span className={styles.couponCodeBadge}>{product.coupon.code}</span> at checkout for{" "}
-                        <strong style={{ color: "#166534" }}>
-                          {product.coupon.discountType === "percentage"
-                            ? `${product.coupon.discountValue}% OFF`
-                            : `₹${product.coupon.discountValue.toLocaleString("en-IN")} FLAT OFF`}
-                        </strong>
-                        {product.coupon.minOrderAmount && product.coupon.minOrderAmount > 0
-                          ? ` on orders above ₹${product.coupon.minOrderAmount.toLocaleString("en-IN")}`
-                          : ""}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (typeof window !== "undefined" && navigator.clipboard) {
-                          navigator.clipboard.writeText(product.coupon!.code);
-                          setCopiedCoupon(true);
-                          setTimeout(() => setCopiedCoupon(false), 2500);
-                        }
-                      }}
-                      className={styles.couponCopyBtn}
-                      title="Copy coupon code"
-                    >
-                      {copiedCoupon ? "Copied! ✓" : "Copy Code"}
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {/* Variant Selectors: Degree, Size, Style & Custom Variants */}
               {((product.degrees && product.degrees.length > 0) ||
                 (product.sizes && product.sizes.length > 0) ||
@@ -992,11 +931,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                           },
                           quantity
                         );
-                        router.push(
-                          product.coupon?.code
-                            ? `/cart?coupon=${encodeURIComponent(product.coupon.code)}`
-                            : "/cart"
-                        );
+                        router.push("/cart");
                       }}
                       className={styles.buyNowBtn}
                     >
