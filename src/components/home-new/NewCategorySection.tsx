@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { optimizeGalleryThumbnail } from "@/lib/imageOptimization";
+import { optimizeProductCard } from "@/lib/imageOptimization";
 import styles from "./NewCategorySection.module.css";
 
 interface CategoryCardItem {
@@ -72,10 +72,10 @@ export default function NewCategorySection() {
             <Link key={cat.id} href={`/category/${cat.id}`} className={styles.categoryCard}>
               <div className={styles.imageBox}>
                 <Image
-                  src={optimizeGalleryThumbnail(cat.imageUrl)}
+                  src={optimizeProductCard(cat.imageUrl)}
                   alt={cat.name}
-                  width={120}
-                  height={120}
+                  width={220}
+                  height={220}
                   className={styles.categoryImg}
                 />
               </div>

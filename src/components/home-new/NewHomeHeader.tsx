@@ -505,8 +505,8 @@ export default function NewHomeHeader() {
                     <Image
                       src={optimizeGalleryThumbnail(cat.imageUrl)}
                       alt={cat.name}
-                      width={26}
-                      height={26}
+                      width={48}
+                      height={48}
                       className={styles.quickCatImg}
                     />
                   ) : (
