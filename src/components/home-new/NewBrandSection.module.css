@@ -30,17 +30,42 @@
   margin: 0;
 }
 
-.brandsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.marqueeViewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 6px 0 10px;
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+.marqueeTrack {
+  display: flex;
+  align-items: stretch;
   gap: 20px;
+  width: max-content;
+  animation: brandMarqueeScroll 28s linear infinite;
+}
+
+.marqueeViewport:hover .marqueeTrack {
+  animation-play-state: paused;
+}
+
+@keyframes brandMarqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .brandCard {
+  flex: 0 0 280px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 24px 20px;
+  padding: 22px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -79,32 +104,27 @@
   object-fit: contain;
 }
 
-@media (max-width: 768px) {
-  .brandsGrid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-  .brandCard {
-    padding: 14px 10px;
-    min-height: 76px;
-  }
-  .brandLogo {
-    max-height: 34px;
-  }
-  .sectionTitle {
-    font-size: 20px;
-  }
+.brandFallbackName {
+  font-size: 20px;
+  font-weight: 900;
+  color: #132c66;
+  letter-spacing: 0.5px;
 }
 
-@media (max-width: 480px) {
-  .brandsGrid {
-    grid-template-columns: 1fr;
-    gap: 12px;
+@media (max-width: 768px) {
+  .sectionTitle {
+    font-size: 22px;
+  }
+  .marqueeTrack {
+    gap: 14px;
+    animation-duration: 22s;
   }
   .brandCard {
+    flex: 0 0 190px;
+    padding: 16px 14px;
     min-height: 82px;
   }
   .brandLogo {
-    max-height: 42px;
+    max-height: 38px;
   }
 }

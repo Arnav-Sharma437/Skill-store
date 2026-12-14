@@ -7,7 +7,6 @@ import NewBrandSection from "@/components/home-new/NewBrandSection";
 import NewCategorySection from "@/components/home-new/NewCategorySection";
 import NewTopDealsSection from "@/components/home-new/NewTopDealsSection";
 import NewWhyChooseSection from "@/components/home-new/NewWhyChooseSection";
-import NewMeetBanner from "@/components/home-new/NewMeetBanner";
 import NewTestimonialsSection from "@/components/home-new/NewTestimonialsSection";
 import NewContactStrip from "@/components/home-new/NewContactStrip";
 import NewFooter from "@/components/home-new/NewFooter";
@@ -30,7 +29,6 @@ export default function HomeNewPage() {
         <NewCategorySection />
         <NewTopDealsSection />
         <NewWhyChooseSection />
-        <NewMeetBanner />
         <NewTestimonialsSection />
         <NewContactStrip />
       </main>

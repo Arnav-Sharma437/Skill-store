@@ -429,9 +429,6 @@ export default function NewHomeHeader() {
             <Link href="/home-new" className={`${styles.navLink} ${styles.navLinkActive}`} onClick={() => setIsMobileMenuOpen(false)}>
               Home
             </Link>
-            <Link href="/search" className={styles.navLink} onClick={() => setIsMobileMenuOpen(false)}>
-              Products
-            </Link>
 
             <div className={styles.brandsDropdownWrap}>
               <button
