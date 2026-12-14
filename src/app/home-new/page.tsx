@@ -11,6 +11,7 @@ import NewMeetBanner from "@/components/home-new/NewMeetBanner";
 import NewTestimonialsSection from "@/components/home-new/NewTestimonialsSection";
 import NewContactStrip from "@/components/home-new/NewContactStrip";
 import NewFooter from "@/components/home-new/NewFooter";
+import styles from "./HomeNew.module.css";
 
 export const metadata: Metadata = {
   title: "Skill Store | High Pressure Washers, Power Tools & Accessories",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function HomeNewPage() {
   return (
-    <>
+    <div className={styles.homeNewScope}>
       <NewHomeHeader />
       <main style={{ flexGrow: 1, backgroundColor: "#ffffff" }}>
         <NewHeroSlider />
@@ -34,6 +35,6 @@ export default function HomeNewPage() {
         <NewContactStrip />
       </main>
       <NewFooter />
-    </>
+    </div>
   );
 }

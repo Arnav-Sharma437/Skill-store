@@ -72,75 +72,73 @@ export default function NewHeroSlider() {
       onMouseLeave={() => setIsPaused(false)}
       aria-label="Hero Banner Slider"
     >
-      <div className="container">
-        <div className={styles.sliderFrame}>
-          <div
-            className={styles.slidesTrack}
-            style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-          >
-            {slides.map((slide, idx) => (
-              <Link
-                key={slide.id || idx}
-                href={slide.link || "/search"}
-                className={styles.slideItem}
-              >
-                <Image
-                  src={optimizeHeroBanner(slide.imageUrl)}
-                  alt={`Skill Store Featured Banner ${idx + 1}`}
-                  width={1440}
-                  height={480}
-                  priority={idx === 0}
-                  className={styles.desktopBannerImg}
-                />
-                <Image
-                  src={optimizeHeroBanner(slide.mobileImageUrl || slide.imageUrl)}
-                  alt={`Skill Store Featured Banner ${idx + 1}`}
-                  width={800}
-                  height={450}
-                  priority={idx === 0}
-                  className={styles.mobileBannerImg}
-                />
-              </Link>
-            ))}
-          </div>
-
-          {slides.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={prevSlide}
-                className={`${styles.arrowBtn} ${styles.arrowLeft}`}
-                aria-label="Previous Banner"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={nextSlide}
-                className={`${styles.arrowBtn} ${styles.arrowRight}`}
-                aria-label="Next Banner"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </button>
-
-              <div className={styles.dotsRow}>
-                {slides.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCurrentSlide(idx)}
-                    className={`${styles.dot} ${idx === currentSlide ? styles.activeDot : ""}`}
-                    aria-label={`Go to slide ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
+      <div className={styles.sliderFrame}>
+        <div
+          className={styles.slidesTrack}
+          style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+        >
+          {slides.map((slide, idx) => (
+            <Link
+              key={slide.id || idx}
+              href={slide.link || "/search"}
+              className={styles.slideItem}
+            >
+              <Image
+                src={optimizeHeroBanner(slide.imageUrl)}
+                alt={`Skill Store Featured Banner ${idx + 1}`}
+                width={1920}
+                height={600}
+                priority={idx === 0}
+                className={styles.desktopBannerImg}
+              />
+              <Image
+                src={optimizeHeroBanner(slide.mobileImageUrl || slide.imageUrl)}
+                alt={`Skill Store Featured Banner ${idx + 1}`}
+                width={800}
+                height={450}
+                priority={idx === 0}
+                className={styles.mobileBannerImg}
+              />
+            </Link>
+          ))}
         </div>
+
+        {slides.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={prevSlide}
+              className={`${styles.arrowBtn} ${styles.arrowLeft}`}
+              aria-label="Previous Banner"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              className={`${styles.arrowBtn} ${styles.arrowRight}`}
+              aria-label="Next Banner"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <div className={styles.dotsRow}>
+              {slides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCurrentSlide(idx)}
+                  className={`${styles.dot} ${idx === currentSlide ? styles.activeDot : ""}`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

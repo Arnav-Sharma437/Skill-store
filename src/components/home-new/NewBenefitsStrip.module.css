@@ -41,15 +41,15 @@
 }
 
 .benefitTitle {
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 15.5px;
+  font-weight: 850;
   color: #132c66;
   margin: 0;
 }
 
 .benefitDesc {
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: #64748b;
   margin: 0;
 }

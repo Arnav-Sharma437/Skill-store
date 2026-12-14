@@ -8,16 +8,16 @@
 }
 
 .sectionTitle {
-  font-size: 24px;
-  font-weight: 850;
+  font-size: 30px;
+  font-weight: 900;
   color: #132c66;
-  margin: 0 0 6px 0;
-  letter-spacing: -0.3px;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.4px;
 }
 
 .yellowBar {
-  width: 44px;
-  height: 3.5px;
+  width: 52px;
+  height: 4px;
   background: #ffd300;
   border-radius: 2px;
 }
@@ -59,17 +59,18 @@
 }
 
 .reasonTitle {
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 850;
   color: #132c66;
-  margin: 0 0 6px 0;
+  margin: 0 0 8px 0;
 }
 
 .reasonDesc {
-  font-size: 12.5px;
+  font-size: 14px;
+  font-weight: 600;
   color: #64748b;
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 @media (max-width: 1024px) {

@@ -8,23 +8,24 @@
 }
 
 .sectionTitle {
-  font-size: 24px;
-  font-weight: 850;
+  font-size: 30px;
+  font-weight: 900;
   color: #132c66;
-  margin: 0 0 6px 0;
-  letter-spacing: -0.3px;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.4px;
 }
 
 .yellowBar {
-  width: 44px;
-  height: 3.5px;
+  width: 52px;
+  height: 4px;
   background: #ffd300;
   border-radius: 2px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .sectionSubtitle {
-  font-size: 13.5px;
+  font-size: 15px;
+  font-weight: 600;
   color: #64748b;
   margin: 0;
 }
