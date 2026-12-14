@@ -183,13 +183,15 @@ export default function NewHomeHeader() {
 
   const quickCategories = dbCategories.slice(0, 6);
 
-  const visibleBrands = dbBrands.length > 0
-    ? dbBrands
-    : [
-        { id: "tuqo", name: "TUQO" },
-        { id: "mitsuki", name: "Mitsuki" },
-        { id: "metso", name: "Metso" },
-      ];
+  const dbBrandSet = new Set(dbBrands.map((b) => b.id.toLowerCase()));
+  const visibleBrands =
+    dbBrands.length > 0
+      ? dbBrands.map((b) => ({ ...b, isAvailableInDb: true }))
+      : [
+          { id: "tuqo", name: "TUQO", isAvailableInDb: dbBrandSet.has("tuqo") },
+          { id: "mitsuki", name: "Mitsuki", isAvailableInDb: dbBrandSet.has("mitsuki") },
+          { id: "metso", name: "Metso", isAvailableInDb: dbBrandSet.has("metso") },
+        ];
 
   return (
     <header className={styles.headerWrapper}>
@@ -448,20 +450,36 @@ export default function NewHomeHeader() {
 
               {isBrandsOpen && (
                 <div className={styles.dropdownMenu}>
-                  {visibleBrands.map((b) => (
-                    <Link
-                      key={b.id}
-                      href={`/shop/${b.id.toLowerCase()}`}
-                      onClick={() => {
-                        setIsBrandsOpen(false);
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={styles.dropdownItem}
-                    >
-                      <span>{b.name}</span>
-                      <span className={styles.dropdownArrow}>&rsaquo;</span>
-                    </Link>
-                  ))}
+                  {visibleBrands.map((b) =>
+                    b.isAvailableInDb ? (
+                      <Link
+                        key={b.id}
+                        href={`/shop/${b.id.toLowerCase()}`}
+                        onClick={() => {
+                          setIsBrandsOpen(false);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={styles.dropdownItem}
+                      >
+                        <span>{b.name}</span>
+                        <span className={styles.dropdownArrow}>&rsaquo;</span>
+                      </Link>
+                    ) : (
+                      <a
+                        key={b.id}
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setIsBrandsOpen(false);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={styles.dropdownItem}
+                        title={`${b.name} - Coming Soon`}
+                      >
+                        <span>{b.name}</span>
+                      </a>
+                    )
+                  )}
                 </div>
               )}
             </div>

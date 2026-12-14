@@ -9,12 +9,13 @@ interface BrandItem {
   id: string;
   name: string;
   logo: string;
+  isAvailableInDb: boolean;
 }
 
 const TARGET_BRANDS: BrandItem[] = [
-  { id: "tuqo", name: "TUQO", logo: "/images/brands/tuqo.png" },
-  { id: "mitsuki", name: "Mitsuki", logo: "/images/brands/mitsuki.png" },
-  { id: "metso", name: "Metso", logo: "/images/brands/metso.png" },
+  { id: "tuqo", name: "TUQO", logo: "/images/brands/tuqo.png", isAvailableInDb: false },
+  { id: "mitsuki", name: "Mitsuki", logo: "/images/brands/mitsuki.png", isAvailableInDb: false },
+  { id: "metso", name: "Metso", logo: "/images/brands/metso.png", isAvailableInDb: false },
 ];
 
 export default function NewBrandSection() {
@@ -36,14 +37,12 @@ export default function NewBrandSection() {
               id: b.id,
               name: b.name,
               logo: b.logo || `/images/brands/${b.id.toLowerCase()}.png`,
+              isAvailableInDb: true,
             }));
 
-          if (dbFiltered.length > 0) {
-            // Merge so all 3 required brands (TUQO, Mitsuki, Metso) stay in exact order
-            const byId = new Map(dbFiltered.map((b) => [b.id.toLowerCase(), b]));
-            const merged = TARGET_BRANDS.map((tb) => byId.get(tb.id.toLowerCase()) || tb);
-            setBrands(merged);
-          }
+          const byId = new Map(dbFiltered.map((b) => [b.id.toLowerCase(), b]));
+          const merged = TARGET_BRANDS.map((tb) => byId.get(tb.id.toLowerCase()) || tb);
+          setBrands(merged);
         }
       })
       .catch(() => {});
@@ -65,24 +64,45 @@ export default function NewBrandSection() {
         </div>
 
         <div className={styles.brandsGrid}>
-          {brands.map((brand) => (
-            <Link
-              key={brand.id}
-              href={`/shop/${brand.id.toLowerCase()}`}
-              className={styles.brandCard}
-              aria-label={`Shop ${brand.name} products`}
-            >
-              <div className={styles.logoWrap}>
-                <Image
-                  src={brand.logo}
-                  alt={brand.name}
-                  width={180}
-                  height={62}
-                  className={styles.brandLogo}
-                />
-              </div>
-            </Link>
-          ))}
+          {brands.map((brand) =>
+            brand.isAvailableInDb ? (
+              <Link
+                key={brand.id}
+                href={`/shop/${brand.id.toLowerCase()}`}
+                className={styles.brandCard}
+                aria-label={`Shop ${brand.name} products`}
+              >
+                <div className={styles.logoWrap}>
+                  <Image
+                    src={brand.logo}
+                    alt={brand.name}
+                    width={180}
+                    height={62}
+                    className={styles.brandLogo}
+                  />
+                </div>
+              </Link>
+            ) : (
+              <a
+                key={brand.id}
+                href="#"
+                onClick={(e) => e.preventDefault()}
+                className={`${styles.brandCard} ${styles.brandCardPending}`}
+                aria-label={`${brand.name} (Coming Soon)`}
+                title={`${brand.name} - Coming Soon`}
+              >
+                <div className={styles.logoWrap}>
+                  <Image
+                    src={brand.logo}
+                    alt={brand.name}
+                    width={180}
+                    height={62}
+                    className={styles.brandLogo}
+                  />
+                </div>
+              </a>
+            )
+          )}
         </div>
       </div>
     </section>
