@@ -1,0 +1,515 @@
+.headerWrapper {
+  width: 100%;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+/* 1. Top Utility Bar */
+.topUtilityBar {
+  background: #0b1a3d;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.topUtilityInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topSocials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topSocialLink {
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+}
+
+.topSocialLink:hover {
+  color: #ffd300;
+}
+
+.topTrustLinks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #f8fafc;
+}
+
+.topDivider {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.topPhone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topPhone:hover {
+  color: #ffd300;
+}
+
+/* 2. Main White Header */
+.mainWhiteHeader {
+  background: #ffffff;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.mainWhiteInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.logoAndBurger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mobileMenuBtn {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.logoLink {
+  display: inline-flex;
+  align-items: center;
+}
+
+.logoImage {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Search Bar */
+.searchWrapper {
+  flex: 1;
+  max-width: 540px;
+  position: relative;
+}
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchForm:focus-within {
+  border-color: #132c66;
+  box-shadow: 0 0 0 3px rgba(19, 44, 102, 0.08);
+}
+
+.searchInput {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 9px 14px;
+  font-size: 13px;
+  color: #0f172a;
+  background: transparent;
+  border-radius: 0;
+}
+
+.searchInput::placeholder {
+  color: #94a3b8;
+}
+
+.searchBtn {
+  background: #ffd300;
+  border: none;
+  padding: 9px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.searchBtn:hover {
+  background: #f5c400;
+}
+
+.liveSearchDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+  z-index: 200;
+  overflow: hidden;
+}
+
+.liveSearchItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.liveSearchItem:hover {
+  background: #f8fafc;
+}
+
+.liveSearchThumb {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #f8fafc;
+}
+
+.liveSearchMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.liveSearchTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.liveSearchPrice {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0096c7;
+}
+
+.liveSearchSeeAll {
+  display: block;
+  text-align: center;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: #132c66;
+  background: #f8fafc;
+  text-decoration: none;
+}
+
+.liveSearchSeeAll:hover {
+  background: #eff6ff;
+}
+
+.liveSearchEmpty {
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Utility Actions */
+.utilityActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.utilityActionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #132c66;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.utilityActionLink:hover {
+  color: #0096c7;
+}
+
+.iconWithBadge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.countBadge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  background: #ffd300;
+  color: #132c66;
+  font-size: 10px;
+  font-weight: 900;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1.5px solid #ffffff;
+}
+
+/* 3. Navy Primary Nav Bar */
+.navyNavBar {
+  background: #132c66;
+  color: #ffffff;
+  position: relative;
+}
+
+.navyNavInner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 46px;
+}
+
+.categoryDropdownWrap,
+.brandsDropdownWrap {
+  position: relative;
+}
+
+.shopByCatBtn {
+  background: #ffd300;
+  color: #132c66;
+  border: none;
+  border-radius: 5px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 850;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.shopByCatBtn:hover {
+  background: #f5c400;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin: 0 auto;
+}
+
+.navLink,
+.navLinkBtn {
+  color: #f1f5f9;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  padding: 12px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.navLink:hover,
+.navLinkBtn:hover,
+.navLinkActive {
+  color: #ffd300;
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 240px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  z-index: 150;
+  padding: 6px 0;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #1e293b;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dropdownItem:hover {
+  background: #f8fafc;
+  color: #0096c7;
+}
+
+.dropdownArrow {
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+/* 4. Quick Category Icon Strip */
+.quickCatStrip {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 0;
+}
+
+.quickCatInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.quickCatInner::-webkit-scrollbar {
+  display: none;
+}
+
+.quickCatPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.quickCatPill:hover {
+  border-color: #00a8e8;
+  background: #f0f9ff;
+  color: #132c66;
+}
+
+.quickCatIconWrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.quickCatImg {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.quickCatName {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .utilityLabel {
+    display: none;
+  }
+  .utilityActions {
+    gap: 14px;
+  }
+  .navLinks {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topTrustLinks {
+    display: none;
+  }
+  .mobileMenuBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mainWhiteInner {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .logoImage {
+    height: 32px;
+  }
+  .searchWrapper {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .navyNavInner {
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .navLinks {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #132c66;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 16px;
+    gap: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    z-index: 160;
+  }
+  .navLinksOpen {
+    display: flex;
+  }
+  .navLink,
+  .navLinkBtn {
+    width: 100%;
+    padding: 10px 4px;
+  }
+}

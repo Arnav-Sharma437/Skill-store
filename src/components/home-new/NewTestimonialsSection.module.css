@@ -1,0 +1,161 @@
+.testimonialsSection {
+  padding: 28px 0 42px;
+  background: #ffffff;
+}
+
+.headerCenter {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.sectionTitle {
+  font-size: 24px;
+  font-weight: 850;
+  color: #132c66;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.3px;
+}
+
+.yellowBar {
+  width: 48px;
+  height: 3.5px;
+  background: #ffd300;
+  border-radius: 2px;
+  margin: 0 auto;
+}
+
+.carouselRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.arrowBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #132c66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.arrowBtn:hover {
+  background: #132c66;
+  color: #ffd300;
+  border-color: #132c66;
+}
+
+.cardsPair {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.testimonialCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.authorName {
+  font-size: 14px;
+  font-weight: 800;
+  color: #132c66;
+  margin: 0 0 3px 0;
+}
+
+.starsRow {
+  display: flex;
+  gap: 2px;
+}
+
+.quoteText {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+  margin: 0;
+}
+
+.authorRole {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: auto;
+}
+
+.dotsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 20px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.activeDot {
+  background: #ffd300;
+  width: 22px;
+  border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+  .sectionTitle {
+    font-size: 20px;
+  }
+  .cardsPair {
+    grid-template-columns: 1fr;
+  }
+  .secondCard {
+    display: none;
+  }
+  .carouselRow {
+    gap: 10px;
+  }
+  .testimonialCard {
+    padding: 18px 16px;
+  }
+}

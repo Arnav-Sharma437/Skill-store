@@ -1,0 +1,99 @@
+.brandSection {
+  padding: 28px 0 34px;
+  background: #ffffff;
+}
+
+.sectionHeader {
+  margin-bottom: 22px;
+}
+
+.sectionTitle {
+  font-size: 24px;
+  font-weight: 850;
+  color: #132c66;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.3px;
+}
+
+.yellowBar {
+  width: 44px;
+  height: 3.5px;
+  background: #ffd300;
+  border-radius: 2px;
+  margin-bottom: 8px;
+}
+
+.sectionSubtitle {
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0;
+}
+
+.brandsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.brandCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+}
+
+.brandCard:hover {
+  transform: translateY(-3px);
+  border-color: #00a8e8;
+  box-shadow: 0 10px 24px rgba(19, 44, 102, 0.1);
+}
+
+.logoWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+}
+
+.brandLogo {
+  max-height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .brandsGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .brandCard {
+    padding: 14px 10px;
+    min-height: 76px;
+  }
+  .brandLogo {
+    max-height: 34px;
+  }
+  .sectionTitle {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brandsGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .brandCard {
+    min-height: 82px;
+  }
+  .brandLogo {
+    max-height: 42px;
+  }
+}
