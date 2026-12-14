@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import styles from "./NewBrandSection.module.css";
 
 interface BrandItem {
@@ -18,6 +17,38 @@ const TARGET_BRANDS: BrandItem[] = [
   { id: "metso", name: "Metso", logo: "/images/brands/metso.png", isAvailableInDb: false },
 ];
 
+function BrandLogoImage({ brand }: { brand: BrandItem }) {
+  const localFallback = `/images/brands/${brand.id.toLowerCase()}.png`;
+  const [src, setSrc] = useState<string>(brand.logo || localFallback);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(brand.logo || localFallback);
+    setFailed(false);
+  }, [brand.logo, localFallback]);
+
+  if (failed || !src) {
+    return <span className={styles.brandFallbackName}>{brand.name}</span>;
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={brand.name}
+      className={styles.brandLogo}
+      loading="lazy"
+      onError={() => {
+        if (src !== localFallback) {
+          setSrc(localFallback);
+        } else {
+          setFailed(true);
+        }
+      }}
+    />
+  );
+}
+
 export default function NewBrandSection() {
   const [brands, setBrands] = useState<BrandItem[]>(TARGET_BRANDS);
 
@@ -32,7 +63,7 @@ export default function NewBrandSection() {
             (b: { id: string; name: string; logo?: string }) => ({
               id: b.id,
               name: b.name,
-              logo: b.logo || `/images/brands/${b.id.toLowerCase()}.png`,
+              logo: (b.logo || "").trim() || `/images/brands/${b.id.toLowerCase()}.png`,
               isAvailableInDb: true,
             })
           );
@@ -40,8 +71,14 @@ export default function NewBrandSection() {
           const byId = new Map(dbBrands.map((b) => [b.id.toLowerCase(), b]));
           const targetSet = new Set(TARGET_BRANDS.map((t) => t.id.toLowerCase()));
 
-          // Keep core brands in order (using DB version if created), then append all other backend-created brands
-          const orderedCore = TARGET_BRANDS.map((tb) => byId.get(tb.id.toLowerCase()) || tb);
+          const orderedCore = TARGET_BRANDS.map((tb) => {
+            const dbMatch = byId.get(tb.id.toLowerCase());
+            if (!dbMatch) return tb;
+            return {
+              ...dbMatch,
+              logo: dbMatch.logo || tb.logo,
+            };
+          });
           const extraDbBrands = dbBrands.filter((b) => !targetSet.has(b.id.toLowerCase()));
 
           setBrands([...orderedCore, ...extraDbBrands]);
@@ -54,7 +91,6 @@ export default function NewBrandSection() {
     };
   }, []);
 
-  // Duplicate list enough times for seamless infinite marquee regardless of brand count
   const marqueeItems = brands.length <= 4 ? [...brands, ...brands, ...brands, ...brands] : [...brands, ...brands];
 
   return (
@@ -79,17 +115,7 @@ export default function NewBrandSection() {
                   aria-label={`Shop ${brand.name} products`}
                 >
                   <div className={styles.logoWrap}>
-                    {brand.logo ? (
-                      <Image
-                        src={brand.logo}
-                        alt={brand.name}
-                        width={180}
-                        height={62}
-                        className={styles.brandLogo}
-                      />
-                    ) : (
-                      <span className={styles.brandFallbackName}>{brand.name}</span>
-                    )}
+                    <BrandLogoImage brand={brand} />
                   </div>
                 </Link>
               ) : (
@@ -102,17 +128,7 @@ export default function NewBrandSection() {
                   title={`${brand.name} - Coming Soon`}
                 >
                   <div className={styles.logoWrap}>
-                    {brand.logo ? (
-                      <Image
-                        src={brand.logo}
-                        alt={brand.name}
-                        width={180}
-                        height={62}
-                        className={styles.brandLogo}
-                      />
-                    ) : (
-                      <span className={styles.brandFallbackName}>{brand.name}</span>
-                    )}
+                    <BrandLogoImage brand={brand} />
                   </div>
                 </a>
               )
