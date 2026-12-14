@@ -1,29 +1,38 @@
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import HeroBanner from "@/components/home/HeroBanner";
-import FeatureBadges from "@/components/home/FeatureBadges";
-import CategoryShowcase from "@/components/home/CategoryShowcase";
-import BestSellerSection from "@/components/home/BestSellerSection";
-import BrandShowcase from "@/components/home/BrandShowcase";
-import SummerOffer from "@/components/home/SummerOffer";
-import TestimonialsSection from "@/components/home/TestimonialsSection";
-import Footer from "@/components/home/Footer";
+import React from "react";
+import type { Metadata } from "next";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewHeroSlider from "@/components/home-new/NewHeroSlider";
+import NewBenefitsStrip from "@/components/home-new/NewBenefitsStrip";
+import NewBrandSection from "@/components/home-new/NewBrandSection";
+import NewCategorySection from "@/components/home-new/NewCategorySection";
+import NewTopDealsSection from "@/components/home-new/NewTopDealsSection";
+import NewWhyChooseSection from "@/components/home-new/NewWhyChooseSection";
+import NewTestimonialsSection from "@/components/home-new/NewTestimonialsSection";
+import NewContactStrip from "@/components/home-new/NewContactStrip";
+import NewFooter from "@/components/home-new/NewFooter";
+import styles from "./home-new/HomeNew.module.css";
+
+export const metadata: Metadata = {
+  title: "Skill Store | High Pressure Washers, Power Tools & Accessories",
+  description:
+    "Shop genuine TUQO, Mitsuki, and Metso high-pressure washers, vacuum cleaners, foam cannons, hoses, spray guns, and spare parts across India.",
+};
 
 export default function Home() {
   return (
-    <>
-      <AnnouncementBar />
-      <Header />
-      <main style={{ flexGrow: 1 }}>
-        <HeroBanner />
-        <FeatureBadges />
-        <CategoryShowcase />
-        <BrandShowcase />
-        <BestSellerSection />
-        <SummerOffer />
-        <TestimonialsSection />
+    <div className={styles.homeNewScope}>
+      <NewHomeHeader />
+      <main style={{ flexGrow: 1, backgroundColor: "#ffffff" }}>
+        <NewHeroSlider />
+        <NewBenefitsStrip />
+        <NewBrandSection />
+        <NewCategorySection />
+        <NewTopDealsSection />
+        <NewWhyChooseSection />
+        <NewTestimonialsSection />
+        <NewContactStrip />
       </main>
-      <Footer />
-    </>
+      <NewFooter />
+    </div>
   );
 }

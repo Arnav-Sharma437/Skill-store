@@ -269,7 +269,7 @@ export default function NewHomeHeader() {
                 <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             </button>
-            <Link href="/home-new" className={styles.logoLink}>
+            <Link href="/" className={styles.logoLink}>
               <Image
                 src="/images/logos/Skill Store Logo.png"
                 alt="Skill Store"
@@ -412,7 +412,9 @@ export default function NewHomeHeader() {
                       className={styles.dropdownItem}
                     >
                       <span>{cat.name}</span>
-                      <span className={styles.dropdownArrow}>&rsaquo;</span>
+                      {cat.subcategories && cat.subcategories.length > 0 && (
+                        <span className={styles.dropdownArrow}>&rsaquo;</span>
+                      )}
                     </Link>
                   ))
                 ) : (
@@ -426,7 +428,7 @@ export default function NewHomeHeader() {
 
           {/* Nav Links */}
           <div className={`${styles.navLinks} ${isMobileMenuOpen ? styles.navLinksOpen : ""}`}>
-            <Link href="/home-new" className={`${styles.navLink} ${styles.navLinkActive}`} onClick={() => setIsMobileMenuOpen(false)}>
+            <Link href="/" className={`${styles.navLink} ${styles.navLinkActive}`} onClick={() => setIsMobileMenuOpen(false)}>
               Home
             </Link>
 

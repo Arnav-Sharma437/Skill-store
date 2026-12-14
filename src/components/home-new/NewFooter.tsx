@@ -23,7 +23,7 @@ export default function NewFooter() {
         <div className={`${styles.footerGrid} container`}>
           {/* Column 1: Brand & Social */}
           <div className={styles.brandCol}>
-            <Link href="/home-new" className={styles.logoLink}>
+            <Link href="/" className={styles.logoLink}>
               <Image
                 src="/images/logos/footer-logo.png"
                 alt="Skill Store Logo"
