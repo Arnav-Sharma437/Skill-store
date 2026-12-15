@@ -433,21 +433,6 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
       });
     }
 
-    // Default thumbnails if less than 3
-    const defaultThumbs = [
-      "/images/products/cdw400.jpg",
-      "/images/products/hw2000.jpg",
-      "/images/products/nozzle_tips.jpg",
-      "/images/products/trigger_gun.jpg",
-      "/images/products/compressor.jpg"
-    ];
-
-    defaultThumbs.forEach((img) => {
-      if (list.length < 5 && !list.includes(img)) {
-        list.push(img);
-      }
-    });
-
     return list;
   }, [product]);
 
@@ -611,11 +596,13 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
             {/* Left Column: Image Gallery */}
             <div className={styles.galleryColumn}>
               <div className={styles.mainImageWrapper}>
-                <button onClick={handlePrevImage} className={styles.galleryArrowLeft} aria-label="Previous image">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                  </svg>
-                </button>
+                {gallery.length > 1 && (
+                  <button onClick={handlePrevImage} className={styles.galleryArrowLeft} aria-label="Previous image">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                  </button>
+                )}
                 <div 
                   className={styles.mainImageContainer}
                   onClick={() => setIsLightboxOpen(true)}
@@ -641,36 +628,40 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                     <span>Click to Zoom</span>
                   </div>
                 </div>
-                <button onClick={handleNextImage} className={styles.galleryArrowRight} aria-label="Next image">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
-                </button>
+                {gallery.length > 1 && (
+                  <button onClick={handleNextImage} className={styles.galleryArrowRight} aria-label="Next image">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </button>
+                )}
               </div>
 
-              {/* Thumbnails row */}
-              <div className={styles.thumbnailsWrapper}>
-                <div className={styles.thumbnailsGrid}>
-                  {gallery.filter(Boolean).map((img, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImage(img)}
-                      className={`${styles.thumbnailCard} ${(selectedImage || product.imageUrl) === img ? styles.activeThumbnail : ""}`}
-                      aria-label={`View image ${index + 1}`}
-                    >
-                      <Image
-                        src={optimizeGalleryThumbnail(img) || "/images/products/cdw400.jpg"}
-                        alt={`Thumbnail ${index + 1}`}
-                        width={60}
-                        height={60}
-                        loading="lazy"
-                        className={styles.thumbnailImg}
-                        style={{ objectFit: "contain" }}
-                      />
-                    </button>
-                  ))}
+              {/* Thumbnails row (Only show when multiple images exist) */}
+              {gallery.length > 1 && (
+                <div className={styles.thumbnailsWrapper}>
+                  <div className={styles.thumbnailsGrid}>
+                    {gallery.filter(Boolean).map((img, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedImage(img)}
+                        className={`${styles.thumbnailCard} ${(selectedImage || product.imageUrl) === img ? styles.activeThumbnail : ""}`}
+                        aria-label={`View image ${index + 1}`}
+                      >
+                        <Image
+                          src={optimizeGalleryThumbnail(img)}
+                          alt={`Thumbnail ${index + 1}`}
+                          width={60}
+                          height={60}
+                          loading="lazy"
+                          className={styles.thumbnailImg}
+                          style={{ objectFit: "contain" }}
+                        />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Right Column: Details & Actions */}

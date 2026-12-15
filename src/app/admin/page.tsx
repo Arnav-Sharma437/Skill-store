@@ -2887,7 +2887,12 @@ export default function AdminDashboard() {
 
                         {/* Desktop Banner Image Upload & URL input */}
                         <div className={styles.mediaUploadBox}>
-                          <label><strong>Desktop Banner Image * (1440x444 or 1920x600 Widescreen)</strong></label>
+                          <label>
+                            <strong>Desktop Banner Image *</strong>{" "}
+                            <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
+                              📐 Recommended: 1920 × 600 px (or 1440 × 450 px Widescreen)
+                            </span>
+                          </label>
                           <div className={styles.uploadRow}>
                             <input
                               id="form-banner-image"
@@ -2928,7 +2933,12 @@ export default function AdminDashboard() {
 
                         {/* Mobile Banner Image Upload & URL input */}
                         <div className={styles.mediaUploadBox}>
-                          <label><strong>📱 Mobile Banner Image (Optional for phones, e.g. 1080x720 or 750x500)</strong></label>
+                          <label>
+                            <strong>📱 Mobile Banner Image (Optional)</strong>{" "}
+                            <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
+                              📐 Recommended: 800 × 450 px (or 1080 × 600 px)
+                            </span>
+                          </label>
                           <div className={styles.uploadRow}>
                             <input
                               id="form-banner-mobile-image"
@@ -3381,7 +3391,10 @@ export default function AdminDashboard() {
                       {/* Add New Brand Inline Box */}
                       <div style={{ background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "8px", padding: "16px", marginBottom: "16px" }}>
                         <span style={{ fontSize: "13px", fontWeight: "750", color: "#1e293b", display: "block", marginBottom: "10px" }}>
-                          + Add Brand To Section
+                          + Add Brand To Section{" "}
+                          <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750", marginLeft: "6px" }}>
+                            📐 Logo Resolution: 360 × 120 px (Transparent PNG)
+                          </span>
                         </span>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.5fr 140px auto", gap: "10px", alignItems: "center" }}>
                           <input
@@ -3899,7 +3912,10 @@ export default function AdminDashboard() {
                       {/* Add New Offer Card Inline Box */}
                       <div style={{ background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "8px", padding: "16px", marginBottom: "16px" }}>
                         <span style={{ fontSize: "13px", fontWeight: "750", color: "#1e293b", display: "block", marginBottom: "10px" }}>
-                          + Add New Offer Banner
+                          + Add New Offer Banner{" "}
+                          <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750", marginLeft: "6px" }}>
+                            📐 Resolution: 600 × 300 px (2:1 Landscape)
+                          </span>
                         </span>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 140px auto", gap: "10px", alignItems: "center" }}>
                           <input
@@ -4742,7 +4758,12 @@ export default function AdminDashboard() {
                 <div className={styles.inputRow}>
                   {/* Main Product Image */}
                   <div className={styles.mediaUploadBox} style={{ flex: 1 }}>
-                    <label><strong>Main Image *</strong></label>
+                    <label>
+                      <strong>Main Image *</strong>{" "}
+                      <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
+                        📐 1000 × 1000 px (1:1 Square)
+                      </span>
+                    </label>
                     <div className={styles.uploadRow}>
                       <input
                         type="text"
@@ -4815,8 +4836,13 @@ export default function AdminDashboard() {
 
                 {/* Gallery Images */}
                 <div className={styles.mediaUploadBox} style={{ marginTop: "8px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <label><strong>Additional Gallery Images ({productForm.gallery.length})</strong></label>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+                    <label>
+                      <strong>Additional Gallery Images ({productForm.gallery.length})</strong>{" "}
+                      <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
+                        📐 1000 × 1000 px (1:1 Square)
+                      </span>
+                    </label>
                     <label className={styles.uploadBtn} style={{ fontSize: "11px", padding: "4px 10px" }}>
                       {isUploadingGallery ? "Uploading..." : "+ Add Photo"}
                       <input
@@ -4990,7 +5016,7 @@ export default function AdminDashboard() {
                         <span>Type</span>
                         <span>Variant Name *</span>
                         <span>Variant SKU</span>
-                        <span>Image &amp; Upload</span>
+                        <span>Image &amp; Upload (800×800 px)</span>
                         <span>Price (₹)</span>
                         <span></span>
                       </div>
@@ -5500,7 +5526,12 @@ export default function AdminDashboard() {
 
               {/* Category Image Upload */}
               <div className={styles.mediaUploadBox}>
-                <label><strong>Category Image * (Upload or paste URL)</strong></label>
+                <label>
+                  <strong>Category Image *</strong>{" "}
+                  <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
+                    📐 Recommended: 500 × 500 px (1:1 Square)
+                  </span>
+                </label>
                 <div className={styles.uploadRow}>
                   <input
                     id="cat-form-image"
@@ -5781,7 +5812,12 @@ export default function AdminDashboard() {
 
               {/* Brand Logo Upload */}
               <div className={styles.mediaUploadBox}>
-                <label><strong>Brand Logo * (Upload or paste URL)</strong></label>
+                <label>
+                  <strong>Brand Logo *</strong>{" "}
+                  <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
+                    📐 Recommended: 360 × 120 px (3:1 Transparent PNG)
+                  </span>
+                </label>
                 <div className={styles.uploadRow}>
                   <input
                     id="brand-form-logo"
