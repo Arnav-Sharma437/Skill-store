@@ -1,103 +1,130 @@
 "use client";
 
 import React from "react";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
+import Link from "next/link";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewBenefitsStrip from "@/components/home-new/NewBenefitsStrip";
+import NewContactStrip from "@/components/home-new/NewContactStrip";
+import NewFooter from "@/components/home-new/NewFooter";
+import homeStyles from "../home-new/HomeNew.module.css";
 import styles from "./AboutPage.module.css";
 
 export default function AboutPage() {
   return (
-    <>
-      <AnnouncementBar />
-      <Header />
+    <div className={homeStyles.homeNewScope}>
+      <NewHomeHeader />
 
       <main className={styles.main}>
-        {/* Banner Header */}
-        <div className={styles.bannerHeader}>
+        {/* Breadcrumb */}
+        <div className={styles.breadcrumbBar}>
           <div className="container">
-            <h1 className={styles.bannerTitle}>About Us</h1>
-            <p className={styles.bannerSubtitle}>
-              Welcome to SkillStore – India&apos;s leading platform for premium hardware and power tools.
-            </p>
-          </div>
-        </div>
-
-        <div className="container">
-          <div className={styles.contentLayout}>
-            {/* Left Column: Visual Story / Timeline Details */}
-            <div className={styles.visualColumn}>
-              <div className={styles.storyCard}>
-                <div className={styles.yearBadge}>ESTD. 1995</div>
-                <h2>OUR JOURNEY</h2>
-                <p>
-                  From a small local shop to India&apos;s top hand and power tools supplier, SkillStore has evolved to hold the online platform to serve you better.
-                </p>
-                <div className={styles.divider}></div>
-                <div className={styles.statsRow}>
-                  <div className={styles.statBox}>
-                    <strong>30+</strong>
-                    <span>Years Experience</span>
-                  </div>
-                  <div className={styles.statBox}>
-                    <strong>100%</strong>
-                    <span>Genuine Tools</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Core Values grid */}
-              <div className={styles.valuesGrid}>
-                <div className={styles.valueCard}>
-                  <span className={styles.valueIcon}>✓</span>
-                  <strong>Quality</strong>
-                </div>
-                <div className={styles.valueCard}>
-                  <span className={styles.valueIcon}>✓</span>
-                  <strong>Reliability</strong>
-                </div>
-                <div className={styles.valueCard}>
-                  <span className={styles.valueIcon}>✓</span>
-                  <strong>Performance</strong>
-                </div>
-                <div className={styles.valueCard}>
-                  <span className={styles.valueIcon}>✓</span>
-                  <strong>Safety</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: History & Mission details */}
-            <div className={styles.textColumn}>
-              {/* Text Block 1 */}
-              <div className={styles.textBlock}>
-                <h3>Who We Are</h3>
-                <p>
-                  Welcome to SkillStore, a trusted name in machine tools and equipment since 1995. Discover a diverse range of high-quality machine shop tools, from Power tools to hand tools and cordless options. Our commitment to precision and quality sets us apart, providing superior products and outstanding service.
-                </p>
-              </div>
-
-              {/* Text Block 2 */}
-              <div className={styles.textBlock}>
-                <h3>Our Mission</h3>
-                <p>
-                  SkillStore aims to meet international standards, ensuring customer satisfaction in quality, cost, performance, safety, and reliability. Our mission involves fostering teamwork, nurturing talent, and delivering premium products with pace, pride, and passion.
-                </p>
-              </div>
-
-              {/* Text Block 3 */}
-              <div className={styles.textBlock}>
-                <h3>Our Promise</h3>
-                <p>
-                  Explore our extensive online catalog for tools that empower your industrial and DIY projects. We guarantee high-wear resistance, solid craftsmanship, and outstanding customer support for every product in our catalog.
-                </p>
-              </div>
+            <div className={styles.breadcrumbContent}>
+              <Link href="/">HOME</Link>
+              <span className={styles.separator}>/</span>
+              <span className={styles.activeCrumb}>ABOUT US</span>
             </div>
           </div>
         </div>
+
+        {/* Hero Banner Header */}
+        <section className={styles.heroSection}>
+          <div className="container">
+            <div className={styles.heroCard}>
+              <span className={styles.estBadge}>ESTD. 1995 &bull; COIMBATORE, INDIA</span>
+              <h1 className={styles.bannerTitle}>About Skill Store</h1>
+              <div className={styles.yellowBar}></div>
+              <p className={styles.bannerSubtitle}>
+                India&apos;s trusted destination for high-performance cleaning equipment, pressure washers, power tools, and genuine spare parts.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Main Content Layout */}
+        <section className={styles.contentSection}>
+          <div className="container">
+            <div className={styles.contentLayout}>
+              {/* Left Column: Journey & Core Values */}
+              <div className={styles.visualColumn}>
+                <div className={styles.storyCard}>
+                  <div className={styles.yearBadge}>30+ YEARS OF TRUST</div>
+                  <h2>Our Journey</h2>
+                  <p>
+                    From a small local shop to India&apos;s leading hand, power, and cleaning equipment supplier, Skill Store has evolved into a full-scale online platform built to serve professionals and workshops across the country.
+                  </p>
+                  <div className={styles.divider}></div>
+                  <div className={styles.statsRow}>
+                    <div className={styles.statBox}>
+                      <strong>30+</strong>
+                      <span>Years Experience</span>
+                    </div>
+                    <div className={styles.statBox}>
+                      <strong>100%</strong>
+                      <span>Genuine Products</span>
+                    </div>
+                    <div className={styles.statBox}>
+                      <strong>50K+</strong>
+                      <span>Happy Customers</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Core Values Grid */}
+                <div className={styles.valuesGrid}>
+                  <div className={styles.valueCard}>
+                    <span className={styles.valueIcon}>✓</span>
+                    <strong>Quality</strong>
+                  </div>
+                  <div className={styles.valueCard}>
+                    <span className={styles.valueIcon}>✓</span>
+                    <strong>Reliability</strong>
+                  </div>
+                  <div className={styles.valueCard}>
+                    <span className={styles.valueIcon}>✓</span>
+                    <strong>Performance</strong>
+                  </div>
+                  <div className={styles.valueCard}>
+                    <span className={styles.valueIcon}>✓</span>
+                    <strong>Service &amp; Spares</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Who We Are / Mission / Promise */}
+              <div className={styles.textColumn}>
+                <div className={styles.textBlock}>
+                  <div className={styles.blockAccent}></div>
+                  <h3>Who We Are</h3>
+                  <p>
+                    Welcome to Skill Store, a trusted name in machine tools and cleaning equipment since 1995. Discover a diverse range of high-quality equipment—from high-pressure washers and vacuum cleaners to cordless power tools, foam cannons, and genuine accessories. Our commitment to precision and quality sets us apart, providing superior products and outstanding service.
+                  </p>
+                </div>
+
+                <div className={styles.textBlock}>
+                  <div className={styles.blockAccent}></div>
+                  <h3>Our Mission</h3>
+                  <p>
+                    Skill Store aims to meet international standards, ensuring customer satisfaction in quality, cost, performance, safety, and reliability. Our mission involves fostering teamwork, nurturing technical expertise, and delivering premium equipment with pace, pride, and passion.
+                  </p>
+                </div>
+
+                <div className={styles.textBlock}>
+                  <div className={styles.blockAccent}></div>
+                  <h3>Our Promise</h3>
+                  <p>
+                    Explore our online catalog for equipment that empowers your automotive detailing studio, industrial workshop, or home maintenance projects. We guarantee genuine brand-backed products, transparent pricing, and dedicated spare parts &amp; after-sales support across India.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <NewBenefitsStrip />
+        <NewContactStrip />
       </main>
 
-      <Footer />
-    </>
+      <NewFooter />
+    </div>
   );
 }

@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
-import { optimizeGalleryThumbnail } from "@/lib/imageOptimization";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
+import { optimizeProductCard } from "@/lib/imageOptimization";
+import homeStyles from "../home-new/HomeNew.module.css";
 import styles from "./CategoriesPage.module.css";
 
 interface DisplaySubCategory {
@@ -27,7 +27,6 @@ export default function CategoriesPage() {
   const [categoriesList, setCategoriesList] = useState<DisplayCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Helper images for top categories
   function getCategoryImage(slug: string, fallbackImg?: string) {
     if (fallbackImg && fallbackImg.startsWith("http")) return fallbackImg;
     switch (slug) {
@@ -102,12 +101,11 @@ export default function CategoriesPage() {
   }, []);
 
   return (
-    <>
-      <AnnouncementBar />
-      <Header />
+    <div className={homeStyles.homeNewScope}>
+      <NewHomeHeader />
 
       <main className={styles.main}>
-        {/* Sky Blue Breadcrumb Strip */}
+        {/* Breadcrumb Bar */}
         <div className={styles.breadcrumbBar}>
           <div className="container">
             <div className={styles.breadcrumbContent}>
@@ -119,65 +117,66 @@ export default function CategoriesPage() {
         </div>
 
         <div className="container">
-          {/* Header Title */}
+          {/* Header Block */}
           <div className={styles.headerBlock}>
             <span className={styles.subtitle}>COMPLETE PRODUCT DIRECTORY</span>
-            <h1 className={styles.title}>SHOP BY CATEGORIES</h1>
+            <h1 className={styles.title}>Shop by Categories</h1>
             <div className={styles.titleUnderline}></div>
+            <p className={styles.leadText}>
+              Browse our wide range of professional cleaning, detailing, and maintenance equipment.
+            </p>
           </div>
 
           {loading ? (
-            <div style={{ textAlign: "center", padding: "60px 20px" }}>
-              <div style={{ display: "inline-block", width: "36px", height: "36px", border: "4px solid #e2e8f0", borderTopColor: "#132c66", borderRadius: "50%", animation: "spin 1s linear infinite" }}></div>
-              <p style={{ marginTop: "12px", color: "#64748b", fontWeight: 600, fontSize: "14px" }}>Loading categories...</p>
+            <div className={styles.loadingState}>
+              <div className={styles.spinner}></div>
+              <p className={styles.loadingText}>Loading categories...</p>
             </div>
           ) : categoriesList.length > 0 ? (
             <div className={styles.categoriesGrid}>
               {categoriesList.map((cat) => (
                 <Link href={`/category/${cat.slug}`} key={cat.slug} className={styles.categoryCard}>
-                  <div className={styles.cardTop}>
-                    <div className={styles.imageWrapper}>
-                      <Image
-                        src={optimizeGalleryThumbnail(cat.imageUrl)}
-                        alt={cat.name}
-                        width={70}
-                        height={70}
-                        loading="lazy"
-                        style={{ objectFit: "contain" }}
-                      />
-                    </div>
-                    <div className={styles.cardMeta}>
-                      <h2 className={styles.categoryName}>{cat.name}</h2>
-                      <span className={styles.productCount}>{cat.productCount} Products</span>
-                    </div>
+                  <div className={styles.imageWrapper}>
+                    <Image
+                      src={optimizeProductCard(cat.imageUrl)}
+                      alt={cat.name}
+                      width={400}
+                      height={400}
+                      loading="lazy"
+                      className={styles.categoryImg}
+                    />
+                    <span className={styles.countPill}>{cat.productCount} Products</span>
                   </div>
 
-                  <p className={styles.categoryDesc}>{cat.description}</p>
+                  <div className={styles.cardBody}>
+                    <h2 className={styles.categoryName}>{cat.name}</h2>
+                    <p className={styles.categoryDesc}>{cat.description}</p>
 
-                  {cat.subCategories && cat.subCategories.length > 0 && (
-                    <div className={styles.subCatLinks}>
-                      {cat.subCategories.map((sub) => (
-                        <span key={sub.slug || sub.name} className={styles.subCatTag}>
-                          {sub.name}
-                        </span>
-                      ))}
+                    {cat.subCategories && cat.subCategories.length > 0 && (
+                      <div className={styles.subCatLinks}>
+                        {cat.subCategories.slice(0, 4).map((sub) => (
+                          <span key={sub.slug || sub.name} className={styles.subCatTag}>
+                            {sub.name}
+                          </span>
+                        ))}
+                        {cat.subCategories.length > 4 && (
+                          <span className={styles.subCatMore}>+{cat.subCategories.length - 4} more</span>
+                        )}
+                      </div>
+                    )}
+
+                    <div className={styles.exploreBtn}>
+                      <span>Explore Range</span>
+                      <span aria-hidden="true">&rarr;</span>
                     </div>
-                  )}
-
-                  <div className={styles.exploreBtn}>
-                    <span>Explore Range</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                      <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
                   </div>
                 </Link>
               ))}
             </div>
           ) : (
-            <div style={{ textAlign: "center", padding: "60px 20px", background: "#ffffff", borderRadius: "12px", border: "1px dashed #cbd5e1" }}>
-              <p style={{ color: "#64748b", fontWeight: 600, fontSize: "15px", margin: 0 }}>No categories available yet.</p>
-              <Link href="/" style={{ display: "inline-block", marginTop: "16px", background: "#132c66", color: "#ffffff", padding: "10px 20px", borderRadius: "8px", fontWeight: 700, textDecoration: "none", fontSize: "13px" }}>
+            <div className={styles.emptyState}>
+              <p className={styles.emptyText}>No categories available yet.</p>
+              <Link href="/" className={styles.homeBtn}>
                 Return to Home
               </Link>
             </div>
@@ -185,7 +184,7 @@ export default function CategoriesPage() {
         </div>
       </main>
 
-      <Footer />
-    </>
+      <NewFooter />
+    </div>
   );
 }
