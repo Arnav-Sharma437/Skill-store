@@ -4,9 +4,8 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import { useApp } from "@/context/AppContext";
 import { optimizeProductDetail, optimizeGalleryThumbnail, optimizeProductCard } from "@/lib/imageOptimization";
 import { getProductById, getAllCatalogProducts } from "@/data/categories";
@@ -530,15 +529,14 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   if (loading) {
     return (
       <>
-        <AnnouncementBar />
-        <Header />
+        <NewHomeHeader />
         <main className={styles.main}>
           <div className="container" style={{ padding: "80px 20px", textAlign: "center" }}>
             <div style={{ display: "inline-block", width: "40px", height: "40px", border: "4px solid #e2e8f0", borderTopColor: "#132c66", borderRadius: "50%", animation: "spin 1s linear infinite" }}></div>
             <p style={{ marginTop: "16px", color: "#64748b", fontWeight: 600 }}>Loading product details...</p>
           </div>
         </main>
-        <Footer />
+        <NewFooter />
       </>
     );
   }
@@ -547,8 +545,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   if (notFound || !product) {
     return (
       <>
-        <AnnouncementBar />
-        <Header />
+        <NewHomeHeader />
         <main className={styles.main}>
           <div className="container">
             <div className={styles.notFoundContainer}>
@@ -562,15 +559,14 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
             </div>
           </div>
         </main>
-        <Footer />
+        <NewFooter />
       </>
     );
   }
 
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
 
       <main className={styles.main}>
         {/* Sky Blue Breadcrumb Banner */}
@@ -1483,7 +1479,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
         </div>
       )}
 
-      <Footer />
+      <NewFooter />
     </>
   );
 }

@@ -3,9 +3,8 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import styles from "./ComingSoon.module.css";
 
 function ComingSoonContent() {
@@ -34,8 +33,7 @@ function ComingSoonContent() {
 export default function ComingSoonPage() {
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
       <main className={styles.wrapper}>
         <Suspense fallback={
           <div className={styles.card}>
@@ -45,7 +43,7 @@ export default function ComingSoonPage() {
           <ComingSoonContent />
         </Suspense>
       </main>
-      <Footer />
+      <NewFooter />
     </>
   );
 }

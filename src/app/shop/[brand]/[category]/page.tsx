@@ -4,9 +4,8 @@ import React, { useState, useMemo, use, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import { useApp } from "@/context/AppContext";
 import { CategoryProduct } from "@/data/categories";
 import { optimizeProductCard } from "@/lib/imageOptimization";
@@ -219,8 +218,7 @@ export default function CategoryProductsPage({ params }: PageProps) {
 
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
 
       <main className={styles.main}>
         {/* Sky Blue Breadcrumb Strip */}
@@ -562,7 +560,7 @@ export default function CategoryProductsPage({ params }: PageProps) {
         </div>
       </main>
 
-      <Footer />
+      <NewFooter />
     </>
   );
 }

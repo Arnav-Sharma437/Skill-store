@@ -1,16 +1,14 @@
 "use client";
 
 import React from "react";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import styles from "./RefundPage.module.css";
 
 export default function RefundPolicyPage() {
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
 
       <main className={styles.main}>
         {/* Banner Header */}
@@ -110,7 +108,7 @@ export default function RefundPolicyPage() {
         </div>
       </main>
 
-      <Footer />
+      <NewFooter />
     </>
   );
 }

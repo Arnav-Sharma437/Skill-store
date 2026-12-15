@@ -3,9 +3,8 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import styles from "./TrackOrder.module.css";
 
 interface IOrderDetails {
@@ -125,8 +124,7 @@ function TrackOrderContent() {
 
   return (
     <div className={styles.container}>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
 
       <div className={styles.bannerHeader}>
         <div className="container">
@@ -312,7 +310,7 @@ function TrackOrderContent() {
         ) : null}
       </div>
 
-      <Footer />
+      <NewFooter />
     </div>
   );
 }

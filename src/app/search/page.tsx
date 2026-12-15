@@ -4,9 +4,8 @@ import React, { useState, useMemo, Suspense, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import { useApp } from "@/context/AppContext";
 import { searchProductsAndCategories, CategoryProduct } from "@/data/categories";
 import { optimizeProductCard } from "@/lib/imageOptimization";
@@ -382,8 +381,7 @@ function SearchContent() {
 export default function SearchPage() {
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
       <main className={styles.main}>
         <Suspense
           fallback={
@@ -396,7 +394,7 @@ export default function SearchPage() {
           <SearchContent />
         </Suspense>
       </main>
-      <Footer />
+      <NewFooter />
     </>
   );
 }

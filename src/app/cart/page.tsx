@@ -4,9 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import { useApp } from "@/context/AppContext";
 import { optimizeGalleryThumbnail } from "@/lib/imageOptimization";
 import styles from "./CartPage.module.css";
@@ -451,8 +450,7 @@ export default function CartPage() {
 
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
 
       <main className={styles.main}>
         {/* Sky Blue Breadcrumb Strip */}
@@ -900,7 +898,7 @@ export default function CartPage() {
         </div>
       </main>
 
-      <Footer />
+      <NewFooter />
     </>
   );
 }

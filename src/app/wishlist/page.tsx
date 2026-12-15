@@ -3,9 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import AnnouncementBar from "@/components/home/AnnouncementBar";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
+import NewHomeHeader from "@/components/home-new/NewHomeHeader";
+import NewFooter from "@/components/home-new/NewFooter";
 import { useApp } from "@/context/AppContext";
 import { optimizeProductCard } from "@/lib/imageOptimization";
 import styles from "./WishlistPage.module.css";
@@ -20,8 +19,7 @@ export default function WishlistPage() {
 
   return (
     <>
-      <AnnouncementBar />
-      <Header />
+      <NewHomeHeader />
 
       <main className={styles.main}>
         {/* Sky Blue Breadcrumb Strip */}
@@ -113,7 +111,7 @@ export default function WishlistPage() {
         </div>
       </main>
 
-      <Footer />
+      <NewFooter />
     </>
   );
 }
