@@ -161,8 +161,8 @@ export default async function BrandPage({ params }: PageProps) {
                     <Image
                       src={optimizeProductCard(category.imageUrl)}
                       alt={category.name}
-                      width={180}
-                      height={180}
+                      width={400}
+                      height={400}
                       loading="lazy"
                       className={styles.image}
                       style={{ objectFit: "contain" }}

@@ -5535,7 +5535,7 @@ export default function AdminDashboard() {
                 <label>
                   <strong>Category Image *</strong>{" "}
                   <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
-                    📐 Recommended: 500 × 500 px (1:1 Square)
+                    📐 Recommended: 1000 × 1000 px (1:1 Square — Same as Product Image)
                   </span>
                 </label>
                 <div className={styles.uploadRow}>
