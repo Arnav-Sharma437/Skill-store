@@ -42,6 +42,7 @@ interface IBrand {
   logo: string;
   tagline?: string;
   description?: string;
+  bgColor?: string;
   enabled?: boolean;
   order?: number;
 }
@@ -235,6 +236,7 @@ export default function AdminDashboard() {
     logo: string;
     tagline: string;
     description: string;
+    bgColor: string;
     enabled: boolean;
     order: number;
   }>({
@@ -243,6 +245,7 @@ export default function AdminDashboard() {
     logo: "",
     tagline: "",
     description: "",
+    bgColor: "#f8fafc",
     enabled: true,
     order: 0,
   });
@@ -1439,6 +1442,7 @@ export default function AdminDashboard() {
       logo: "",
       tagline: "",
       description: "",
+      bgColor: "#f8fafc",
       enabled: true,
       order: brands.length,
     });
@@ -1454,6 +1458,7 @@ export default function AdminDashboard() {
       logo: brand.logo,
       tagline: brand.tagline || "",
       description: brand.description || "",
+      bgColor: brand.bgColor || "#f8fafc",
       enabled: brand.enabled !== false,
       order: brand.order || 0,
     });
@@ -1489,6 +1494,7 @@ export default function AdminDashboard() {
           logo: brandForm.logo.trim(),
           tagline: brandForm.tagline.trim(),
           description: brandForm.description.trim(),
+          bgColor: brandForm.bgColor || "#f8fafc",
           enabled: brandForm.enabled,
           order: Number(brandForm.order) || 0,
         }),
@@ -5879,6 +5885,58 @@ export default function AdminDashboard() {
                   onChange={(e) => setBrandForm({ ...brandForm, description: e.target.value })}
                   style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1.5px solid #cbd5e1" }}
                 />
+              </div>
+
+              {/* Brand Page Background Color Picker */}
+              <div className={styles.inputField} style={{ background: "#f8fafc", padding: "12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                <label htmlFor="brand-form-bgcolor" style={{ fontWeight: "750", color: "#0f172a" }}>
+                  🎨 Brand Page Background Color (Shop by Brand Page)
+                </label>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "6px", flexWrap: "wrap" }}>
+                  <input
+                    id="brand-form-bgcolor"
+                    type="color"
+                    value={brandForm.bgColor || "#f8fafc"}
+                    onChange={(e) => setBrandForm({ ...brandForm, bgColor: e.target.value })}
+                    style={{ width: "44px", height: "38px", padding: "2px", borderRadius: "6px", border: "1px solid #cbd5e1", cursor: "pointer", background: "#ffffff" }}
+                  />
+                  <input
+                    type="text"
+                    value={brandForm.bgColor || "#f8fafc"}
+                    onChange={(e) => setBrandForm({ ...brandForm, bgColor: e.target.value })}
+                    placeholder="#f8fafc"
+                    style={{ width: "110px", fontFamily: "monospace", fontWeight: "700", fontSize: "13px" }}
+                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                    {[
+                      { label: "Default Light", hex: "#f8fafc" },
+                      { label: "Navy", hex: "#0b1a3d" },
+                      { label: "Slate Dark", hex: "#1e293b" },
+                      { label: "Sky Tint", hex: "#e0f2fe" },
+                      { label: "Warm Cream", hex: "#fef3c7" },
+                      { label: "Mint Tint", hex: "#ecfdf5" },
+                      { label: "Crimson Dark", hex: "#7f1d1d" },
+                    ].map((preset) => (
+                      <button
+                        key={preset.hex}
+                        type="button"
+                        onClick={() => setBrandForm({ ...brandForm, bgColor: preset.hex })}
+                        title={`${preset.label} (${preset.hex})`}
+                        style={{
+                          width: "24px",
+                          height: "24px",
+                          borderRadius: "50%",
+                          background: preset.hex,
+                          border: brandForm.bgColor?.toLowerCase() === preset.hex ? "2.5px solid #0284c7" : "1.5px solid #cbd5e1",
+                          cursor: "pointer",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <span style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "block" }}>
+                  Category cards stay white with crisp contrast so all categories remain clearly visible on any background color.
+                </span>
               </div>
 
               {/* Order & Visibility Grid */}

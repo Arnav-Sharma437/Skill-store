@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
-    const { id, name, logo, tagline, description, enabled, order } = body;
+    const { id, name, logo, tagline, description, bgColor, enabled, order } = body;
 
     if (!name || !logo) {
       return NextResponse.json(
@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
       logo: logo.trim(),
       tagline: tagline ? tagline.trim() : "",
       description: description ? description.trim() : "",
+      bgColor: bgColor ? String(bgColor).trim() : "#f8fafc",
       enabled: enabled !== undefined ? Boolean(enabled) : true,
       order: typeof order === "number" ? order : 0,
     });
@@ -69,7 +70,7 @@ export async function PUT(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
-    const { id, name, logo, tagline, description, enabled, order } = body;
+    const { id, name, logo, tagline, description, bgColor, enabled, order } = body;
 
     if (!id) {
       return NextResponse.json({ success: false, error: "Missing brand ID" }, { status: 400 });
@@ -80,6 +81,7 @@ export async function PUT(req: NextRequest) {
     if (logo !== undefined) updateFields.logo = logo.trim();
     if (tagline !== undefined) updateFields.tagline = tagline.trim();
     if (description !== undefined) updateFields.description = description.trim();
+    if (bgColor !== undefined) updateFields.bgColor = String(bgColor).trim() || "#f8fafc";
     if (enabled !== undefined) updateFields.enabled = Boolean(enabled);
     if (order !== undefined) updateFields.order = Number(order);
 

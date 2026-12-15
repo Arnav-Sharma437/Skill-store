@@ -156,6 +156,7 @@ export interface IBrand extends Document {
   logo: string;
   tagline?: string;
   description?: string;
+  bgColor?: string;
   enabled?: boolean;
   order?: number;
 }
@@ -167,6 +168,7 @@ const BrandSchema: Schema = new Schema(
     logo: { type: String, required: true },
     tagline: { type: String, default: "" },
     description: { type: String, default: "" },
+    bgColor: { type: String, default: "#f8fafc" },
     enabled: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
   },
