@@ -32,6 +32,7 @@ interface ICategory {
   imageUrl: string;
   link: string;
   description?: string;
+  brandOnly?: boolean;
   subcategories?: ISubCategory[];
   order?: number;
 }
@@ -344,6 +345,7 @@ export default function AdminDashboard() {
     imageUrl: string;
     link: string;
     description: string;
+    brandOnly: boolean;
     subcategories: ISubCategory[];
     order: number;
   }>({
@@ -354,6 +356,7 @@ export default function AdminDashboard() {
     imageUrl: "",
     link: "",
     description: "",
+    brandOnly: false,
     subcategories: [],
     order: 0,
   });
@@ -1282,6 +1285,7 @@ export default function AdminDashboard() {
       imageUrl: "",
       link: "",
       description: "",
+      brandOnly: false,
       subcategories: [],
       order: maxOrder + 1,
     });
@@ -1293,17 +1297,26 @@ export default function AdminDashboard() {
 
   const openEditCategoryModal = (cat: ICategory) => {
     setEditingCategory(cat);
-    const standardBrands = ["tuqo", "pumpkin", "mitsuki", "metso", "costec", "ultratouch"];
-    const isStandard = standardBrands.includes((cat.brand || "").toLowerCase());
+    const knownBrandIds = new Set([
+      "tuqo",
+      "pumpkin",
+      "mitsuki",
+      "metso",
+      "costec",
+      "ultratouch",
+      ...brands.map((b) => b.id.toLowerCase()),
+    ]);
+    const isKnown = knownBrandIds.has((cat.brand || "").toLowerCase());
     const initialOrder = typeof cat.order === "number" && !isNaN(cat.order) && cat.order > 0 ? cat.order : 1;
     setCategoryForm({
       id: cat.id,
       name: cat.name,
-      brand: isStandard ? cat.brand.toLowerCase() : "custom",
-      customBrand: isStandard ? "" : cat.brand,
+      brand: isKnown ? cat.brand.toLowerCase() : "custom",
+      customBrand: isKnown ? "" : cat.brand,
       imageUrl: cat.imageUrl,
       link: cat.link,
       description: cat.description || "",
+      brandOnly: Boolean(cat.brandOnly),
       subcategories: Array.isArray(cat.subcategories) ? [...cat.subcategories] : [],
       order: initialOrder,
     });
@@ -1387,6 +1400,7 @@ export default function AdminDashboard() {
           imageUrl: categoryForm.imageUrl.trim(),
           link: finalLink,
           description: categoryForm.description.trim(),
+          brandOnly: categoryForm.brandOnly,
           subcategories: categoryForm.subcategories,
           order: finalOrder,
         }),
@@ -2645,6 +2659,11 @@ export default function AdminDashboard() {
                                   {cat.order !== undefined && (
                                     <span className={styles.categorySlugBadge} style={{ background: "#e0f2fe", color: "#0369a1", borderColor: "#bae6fd" }}>
                                       Order: #{cat.order}
+                                    </span>
+                                  )}
+                                  {cat.brandOnly && (
+                                    <span className={styles.categorySlugBadge} style={{ background: "#fef3c7", color: "#92400e", borderColor: "#fde68a" }}>
+                                      🏷️ Brand Only
                                     </span>
                                   )}
                                 </div>
@@ -5529,6 +5548,29 @@ export default function AdminDashboard() {
                   />
                 </div>
               )}
+
+              {/* Brand-Only Visibility Toggle */}
+              <div style={{
+                background: categoryForm.brandOnly ? "#fefce8" : "#f8fafc",
+                border: `1px solid ${categoryForm.brandOnly ? "#fde047" : "#e2e8f0"}`,
+                borderRadius: "8px",
+                padding: "12px",
+              }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={categoryForm.brandOnly}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, brandOnly: e.target.checked })}
+                    style={{ width: "18px", height: "18px", accentColor: "#132c66", cursor: "pointer" }}
+                  />
+                  <span style={{ fontSize: "13px", fontWeight: "800", color: "#0f172a" }}>
+                    Brand-Only Category (Show ONLY inside this Brand&apos;s page)
+                  </span>
+                </label>
+                <p style={{ fontSize: "11.5px", color: "#64748b", margin: "6px 0 0 28px", lineHeight: "1.4" }}>
+                  If checked, this category will appear <strong>only</strong> on <code>/shop/{categoryForm.brand === "custom" ? (categoryForm.customBrand || "brand") : categoryForm.brand}</code> and will be hidden from main website categories (Homepage, Header &amp; All Categories page).
+                </p>
+              </div>
 
               {/* Category Image Upload */}
               <div className={styles.mediaUploadBox}>

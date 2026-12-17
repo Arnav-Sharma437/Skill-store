@@ -131,6 +131,7 @@ export interface ICategory extends Document {
   imageUrl: string;
   link: string;
   description?: string;
+  brandOnly?: boolean;
   subcategories?: ISubCategory[];
   order?: number;
 }
@@ -143,6 +144,7 @@ const CategorySchema: Schema = new Schema(
     imageUrl: { type: String, required: true },
     link: { type: String, required: true }, // e.g. "/shop/tuqo/high-pressure-washer"
     description: { type: String, default: "" },
+    brandOnly: { type: Boolean, default: false },
     subcategories: { type: [SubCategorySchema], default: [] },
     order: { type: Number, default: 0 },
   },

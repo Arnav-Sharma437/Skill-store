@@ -19,6 +19,10 @@ export async function GET(req: NextRequest) {
     if (slug) {
       query.id = { $regex: new RegExp(`^${slug.trim()}$`, "i") };
     }
+    // Hide brand-only categories from general website category listings
+    if ((!brand || brand === "all") && !slug) {
+      query.brandOnly = { $ne: true };
+    }
 
     const categories = await Category.find(query).sort({ order: 1, createdAt: 1 }).lean();
 

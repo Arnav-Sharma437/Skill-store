@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
-    const { id, name, brand, imageUrl, link, description, subcategories, order } = body;
+    const { id, name, brand, imageUrl, link, description, brandOnly, subcategories, order } = body;
 
     if (!id || !name || !brand || !imageUrl) {
       return NextResponse.json({ success: false, error: "Missing required fields (ID, Name, Brand, Image)" }, { status: 400 });
@@ -67,6 +67,7 @@ export async function POST(req: NextRequest) {
       imageUrl: imageUrl.trim(),
       link: link ? link.trim() : `/category/${cleanId}`,
       description: description ? description.trim() : "",
+      brandOnly: Boolean(brandOnly),
       subcategories: cleanSubcategories,
       order: finalOrder,
     });
@@ -85,7 +86,7 @@ export async function PUT(req: NextRequest) {
   try {
     await connectToDatabase();
     const body = await req.json();
-    const { id, name, brand, imageUrl, link, description, subcategories, order } = body;
+    const { id, name, brand, imageUrl, link, description, brandOnly, subcategories, order } = body;
 
     if (!id) {
       return NextResponse.json({ success: false, error: "Missing category ID" }, { status: 400 });
@@ -100,6 +101,7 @@ export async function PUT(req: NextRequest) {
     if (imageUrl !== undefined) updateFields.imageUrl = imageUrl.trim();
     if (link !== undefined) updateFields.link = link.trim();
     if (description !== undefined) updateFields.description = description.trim();
+    if (brandOnly !== undefined) updateFields.brandOnly = Boolean(brandOnly);
     if (order !== undefined) {
       const parsed = Number(order);
       updateFields.order = !isNaN(parsed) && parsed > 0 ? parsed : 1;
