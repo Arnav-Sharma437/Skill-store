@@ -88,6 +88,17 @@
     gap: 12px;
   }
   .reasonCard {
-    padding: 18px 12px;
+    padding: 16px 12px;
+  }
+  .iconCircle {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+  }
+  .reasonTitle {
+    font-size: 14px;
+  }
+  .reasonDesc {
+    font-size: 12px;
   }
 }

@@ -357,6 +357,7 @@
   top: calc(100% + 4px);
   left: 0;
   min-width: 240px;
+  max-width: calc(100vw - 32px);
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -482,6 +483,9 @@
     align-items: center;
     justify-content: center;
   }
+  .mainWhiteHeader {
+    padding: 10px 0;
+  }
   .mainWhiteInner {
     flex-wrap: wrap;
     gap: 10px;
@@ -493,6 +497,30 @@
     order: 3;
     flex: 1 1 100%;
     max-width: 100%;
+  }
+  .quickCatStrip {
+    padding: 8px 0;
+  }
+  .quickCatInner {
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+  }
+  .quickCatPill {
+    padding: 6px 12px 6px 8px;
+    border-radius: 10px;
+    gap: 8px;
+  }
+  .quickCatIconWrap {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+  .quickCatImg {
+    width: 28px;
+    height: 28px;
+  }
+  .quickCatName {
+    font-size: 12.5px;
   }
   .navyNavInner {
     justify-content: space-between;
@@ -521,5 +549,19 @@
   .navLinkBtn {
     width: 100%;
     padding: 10px 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topUtilityBar {
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  .utilityActions {
+    gap: 12px;
+  }
+  .searchInput {
+    padding: 9px 12px;
+    font-size: 13.5px;
   }
 }

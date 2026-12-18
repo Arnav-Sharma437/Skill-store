@@ -71,15 +71,29 @@
 }
 
 @media (max-width: 560px) {
+  .stripSection {
+    padding: 10px 0 16px;
+  }
   .stripCard {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
   .benefitItem {
-    border-right: none;
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding: 14px 10px;
     border-bottom: 1px solid #e2e8f0;
-    padding: 14px 16px;
   }
-  .benefitItem:last-child {
+  .benefitItem:nth-child(2n) {
+    border-right: none;
+  }
+  .benefitItem:nth-last-child(-n + 2) {
     border-bottom: none;
+  }
+  .benefitTitle {
+    font-size: 13.5px;
+  }
+  .benefitDesc {
+    font-size: 11.5px;
   }
 }

@@ -4546,7 +4546,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className={styles.inputGrid3}>
+                <div className={styles.inputGrid2}>
                   <div className={styles.inputField}>
                     <label htmlFor="form-prod-brand">Brand *</label>
                     <select
