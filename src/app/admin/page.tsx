@@ -4589,7 +4589,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className={styles.inputField}>
-                    <label htmlFor="form-prod-main-category">Main Website Category (All Brands)</label>
+                    <label htmlFor="form-prod-main-category">Parent Category (All Brands)</label>
                     <select
                       id="form-prod-main-category"
                       value={productForm.mainCategory}
@@ -4606,7 +4606,7 @@ export default function AdminDashboard() {
                     </select>
                     {categories.filter((cat) => !cat.brandOnly).length === 0 && (
                       <span style={{ fontSize: "11px", color: "#b45309", marginTop: "3px", display: "block" }}>
-                        💡 Create a Main Category in &ldquo;Categories&rdquo; tab with &ldquo;All Brands&rdquo; (or uncheck &ldquo;Brand-Only Category&rdquo;).
+                        💡 Create a Parent Category in &ldquo;Categories&rdquo; tab with &ldquo;All Brands&rdquo; (or uncheck &ldquo;Brand-Only Category&rdquo;).
                       </span>
                     )}
                   </div>
@@ -5564,7 +5564,7 @@ export default function AdminDashboard() {
                     });
                   }}
                 >
-                  <option value="all">🌐 All Brands (Main Website Category)</option>
+                  <option value="all">🌐 All Brands (Parent Category)</option>
                   {brands.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
