@@ -30,8 +30,12 @@ export async function GET(req: NextRequest) {
     const categoriesWithCount = await Promise.all(
       categories.map(async (cat) => {
         try {
+          const catRegex = new RegExp(`^${cat.id}$`, "i");
           const productCount = await Product.countDocuments({
-            category: { $regex: new RegExp(`^${cat.id}$`, "i") },
+            $or: [
+              { category: { $regex: catRegex } },
+              { mainCategory: { $regex: catRegex } },
+            ],
           });
           return {
             ...cat,

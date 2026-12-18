@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
       ratingCount,
       brand,
       category,
+      mainCategory,
       subCategory,
       description,
       specifications,
@@ -147,6 +148,7 @@ export async function POST(req: NextRequest) {
       ratingCount: Number(ratingCount || 0),
       brand: brand.toLowerCase().trim(),
       category: category.toLowerCase().trim(),
+      mainCategory: mainCategory ? String(mainCategory).toLowerCase().trim() : "",
       subCategory: subCategory ? subCategory.toLowerCase().trim() : "domestic",
       description: Array.isArray(description) ? description : (typeof description === "string" ? description.split("\n").filter(Boolean) : []),
       specifications: Array.isArray(specifications) ? specifications : (typeof specifications === "string" ? specifications.split("\n").filter(Boolean) : []),
@@ -189,6 +191,7 @@ export async function PUT(req: NextRequest) {
       ratingCount,
       brand,
       category,
+      mainCategory,
       subCategory,
       description,
       specifications,
@@ -224,6 +227,7 @@ export async function PUT(req: NextRequest) {
     if (ratingCount !== undefined) updateFields.ratingCount = Number(ratingCount);
     if (brand !== undefined) updateFields.brand = brand.toLowerCase().trim();
     if (category !== undefined) updateFields.category = category.toLowerCase().trim();
+    if (mainCategory !== undefined) updateFields.mainCategory = String(mainCategory).toLowerCase().trim();
     if (subCategory !== undefined) updateFields.subCategory = subCategory.toLowerCase().trim();
     if (description !== undefined) {
       updateFields.description = Array.isArray(description) ? description : (typeof description === "string" ? description.split("\n").filter(Boolean) : []);

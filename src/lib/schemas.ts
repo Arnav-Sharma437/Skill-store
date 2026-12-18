@@ -31,6 +31,7 @@ export interface IProduct extends Document {
   ratingCount: number;
   brand: string;
   category: string;
+  mainCategory?: string;
   subCategory: string; // "domestic" | "commercial" | "accessory"
   description: string[];
   specifications: string[];
@@ -83,6 +84,7 @@ const ProductSchema: Schema = new Schema(
     ratingCount: { type: Number, default: 0 },
     brand: { type: String, required: true }, // e.g. "tuqo", "pumpkin"
     category: { type: String, required: true }, // e.g. "high-pressure-washer", "vaccum"
+    mainCategory: { type: String, default: "" }, // Optional Main Website Category (all brands)
     subCategory: { type: String, default: "domestic" }, // "domestic", "commercial", "accessory"
     description: { type: [String], default: [] },
     specifications: { type: [String], default: [] },

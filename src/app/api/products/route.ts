@@ -33,13 +33,25 @@ export async function GET(req: NextRequest) {
       query.brand = { $regex: new RegExp(`^${brand.trim()}$`, "i") };
     }
 
+    const andConditions: Record<string, unknown>[] = [];
+
     if (category && category !== "all") {
       const catClean = category.trim().toLowerCase();
-      query.$or = [
-        { category: { $regex: new RegExp(`^${catClean}$`, "i") } },
-        { category: { $regex: new RegExp(`^${catClean.replace(/-/g, " ") }$`, "i") } },
-        { category: { $regex: new RegExp(`^${catClean.replace(/\s+/g, "-") }$`, "i") } }
-      ];
+      const catSpace = catClean.replace(/-/g, " ");
+      const catDash = catClean.replace(/\s+/g, "-");
+      const r1 = new RegExp(`^${catClean}$`, "i");
+      const r2 = new RegExp(`^${catSpace}$`, "i");
+      const r3 = new RegExp(`^${catDash}$`, "i");
+      andConditions.push({
+        $or: [
+          { category: { $regex: r1 } },
+          { category: { $regex: r2 } },
+          { category: { $regex: r3 } },
+          { mainCategory: { $regex: r1 } },
+          { mainCategory: { $regex: r2 } },
+          { mainCategory: { $regex: r3 } },
+        ],
+      });
     }
 
     if (subCategory && subCategory !== "all") {
@@ -48,13 +60,20 @@ export async function GET(req: NextRequest) {
 
     if (search && search.trim()) {
       const searchRegex = new RegExp(search.trim(), "i");
-      query.$or = [
-        { title: searchRegex },
-        { id: searchRegex },
-        { brand: searchRegex },
-        { category: searchRegex },
-        { subCategory: searchRegex }
-      ];
+      andConditions.push({
+        $or: [
+          { title: searchRegex },
+          { id: searchRegex },
+          { brand: searchRegex },
+          { category: searchRegex },
+          { mainCategory: searchRegex },
+          { subCategory: searchRegex },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     const rawProducts = await Product.find(query).lean();

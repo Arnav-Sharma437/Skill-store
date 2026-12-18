@@ -73,6 +73,7 @@ export interface IProduct {
   gallery: string[];
   brand: string;
   category: string;
+  mainCategory?: string;
   subCategory: string;
   inStock: boolean;
   stockQuantity?: number;
@@ -316,6 +317,7 @@ export default function AdminDashboard() {
     gallery: [] as string[],
     brand: "tuqo",
     category: "high-pressure-washer",
+    mainCategory: "",
     subCategory: "domestic",
     inStock: true,
     stockQuantity: "10",
@@ -1044,6 +1046,7 @@ export default function AdminDashboard() {
       gallery: [],
       brand: "tuqo",
       category: "high-pressure-washer",
+      mainCategory: "",
       subCategory: "domestic",
       inStock: true,
       stockQuantity: "10",
@@ -1078,6 +1081,7 @@ export default function AdminDashboard() {
       gallery: Array.isArray(prod.gallery) ? prod.gallery : [],
       brand: prod.brand || "tuqo",
       category: prod.category || "high-pressure-washer",
+      mainCategory: prod.mainCategory || "",
       subCategory: prod.subCategory || "domestic",
       inStock: prod.inStock !== false,
       stockQuantity: prod.stockQuantity !== undefined ? prod.stockQuantity.toString() : (prod.inStock ? "10" : "0"),
@@ -1129,6 +1133,7 @@ export default function AdminDashboard() {
       gallery: productForm.gallery,
       brand: productForm.brand.toLowerCase(),
       category: productForm.category.toLowerCase(),
+      mainCategory: productForm.mainCategory ? productForm.mainCategory.toLowerCase() : "",
       subCategory: productForm.subCategory.toLowerCase(),
       inStock: finalInStock,
       stockQuantity: parsedStock,
@@ -4563,7 +4568,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className={styles.inputField}>
-                    <label htmlFor="form-prod-category">Category *</label>
+                    <label htmlFor="form-prod-category">Brand Category *</label>
                     <select
                       id="form-prod-category"
                       value={productForm.category}
@@ -4576,9 +4581,27 @@ export default function AdminDashboard() {
                     >
                       {categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
-                          {cat.name}
+                          {cat.name}{cat.brandOnly ? ` (${cat.brand.toUpperCase()} Only)` : ""}
                         </option>
                       ))}
+                    </select>
+                  </div>
+
+                  <div className={styles.inputField}>
+                    <label htmlFor="form-prod-main-category">Main Website Category (All Brands)</label>
+                    <select
+                      id="form-prod-main-category"
+                      value={productForm.mainCategory}
+                      onChange={(e) => setProductForm({ ...productForm, mainCategory: e.target.value })}
+                    >
+                      <option value="">-- None / Same as Brand Category --</option>
+                      {categories
+                        .filter((cat) => !cat.brandOnly)
+                        .map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
                     </select>
                   </div>
 
