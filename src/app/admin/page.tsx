@@ -1303,6 +1303,7 @@ export default function AdminDashboard() {
   const openEditCategoryModal = (cat: ICategory) => {
     setEditingCategory(cat);
     const knownBrandIds = new Set([
+      "all",
       "tuqo",
       "pumpkin",
       "mitsuki",
@@ -4603,6 +4604,11 @@ export default function AdminDashboard() {
                           </option>
                         ))}
                     </select>
+                    {categories.filter((cat) => !cat.brandOnly).length === 0 && (
+                      <span style={{ fontSize: "11px", color: "#b45309", marginTop: "3px", display: "block" }}>
+                        💡 Create a Main Category in &ldquo;Categories&rdquo; tab with &ldquo;All Brands&rdquo; (or uncheck &ldquo;Brand-Only Category&rdquo;).
+                      </span>
+                    )}
                   </div>
 
                   <div className={styles.inputField}>
@@ -5545,12 +5551,20 @@ export default function AdminDashboard() {
 
               {/* Brand Selector */}
               <div className={styles.inputField}>
-                <label htmlFor="cat-form-brand">Brand *</label>
+                <label htmlFor="cat-form-brand">Brand / Category Type *</label>
                 <select
                   id="cat-form-brand"
                   value={categoryForm.brand}
-                  onChange={(e) => setCategoryForm({ ...categoryForm, brand: e.target.value })}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCategoryForm({
+                      ...categoryForm,
+                      brand: val,
+                      brandOnly: val === "all" ? false : categoryForm.brandOnly,
+                    });
+                  }}
                 >
+                  <option value="all">🌐 All Brands (Main Website Category)</option>
                   {brands.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -5572,28 +5586,30 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Brand-Only Visibility Toggle */}
-              <div style={{
-                background: categoryForm.brandOnly ? "#fefce8" : "#f8fafc",
-                border: `1px solid ${categoryForm.brandOnly ? "#fde047" : "#e2e8f0"}`,
-                borderRadius: "8px",
-                padding: "12px",
-              }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={categoryForm.brandOnly}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, brandOnly: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#132c66", cursor: "pointer" }}
-                  />
-                  <span style={{ fontSize: "13px", fontWeight: "800", color: "#0f172a" }}>
-                    Brand-Only Category (Show ONLY inside this Brand&apos;s page)
-                  </span>
-                </label>
-                <p style={{ fontSize: "11.5px", color: "#64748b", margin: "6px 0 0 28px", lineHeight: "1.4" }}>
-                  If checked, this category will appear <strong>only</strong> on <code>/shop/{categoryForm.brand === "custom" ? (categoryForm.customBrand || "brand") : categoryForm.brand}</code> and will be hidden from main website categories (Homepage, Header &amp; All Categories page).
-                </p>
-              </div>
+              {/* Brand-Only Visibility Toggle (Only shown when a specific brand is chosen) */}
+              {categoryForm.brand !== "all" && (
+                <div style={{
+                  background: categoryForm.brandOnly ? "#fefce8" : "#f8fafc",
+                  border: `1px solid ${categoryForm.brandOnly ? "#fde047" : "#e2e8f0"}`,
+                  borderRadius: "8px",
+                  padding: "12px",
+                }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={categoryForm.brandOnly}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, brandOnly: e.target.checked })}
+                      style={{ width: "18px", height: "18px", accentColor: "#132c66", cursor: "pointer" }}
+                    />
+                    <span style={{ fontSize: "13px", fontWeight: "800", color: "#0f172a" }}>
+                      Brand-Only Category (Show ONLY inside this Brand&apos;s page)
+                    </span>
+                  </label>
+                  <p style={{ fontSize: "11.5px", color: "#64748b", margin: "6px 0 0 28px", lineHeight: "1.4" }}>
+                    If checked, this category will appear <strong>only</strong> on <code>/shop/{categoryForm.brand === "custom" ? (categoryForm.customBrand || "brand") : categoryForm.brand}</code> and will be hidden from main website categories (Homepage, Header &amp; All Categories page).
+                  </p>
+                </div>
+              )}
 
               {/* Category Image Upload */}
               <div className={styles.mediaUploadBox}>
