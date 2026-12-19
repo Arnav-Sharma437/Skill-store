@@ -122,9 +122,6 @@ export default function CategoriesPage() {
             <span className={styles.subtitle}>COMPLETE PRODUCT DIRECTORY</span>
             <h1 className={styles.title}>Shop by Categories</h1>
             <div className={styles.titleUnderline}></div>
-            <p className={styles.leadText}>
-              Browse our wide range of professional cleaning, detailing, and maintenance equipment.
-            </p>
           </div>
 
           {loading ? (

@@ -34,7 +34,7 @@ export default function NewContactStrip() {
                 <a href="tel:+919500694111" className={styles.itemLink}>+91 95006 94111</a>
               </p>
               <p className={styles.itemLine}>
-                <a href="mailto:support.skillstore@gmail.com" className={styles.itemLink}>support.skillstore@gmail.com</a>
+                <a href="mailto:skillstore.info@gmail.com" className={styles.itemLink}>skillstore.info@gmail.com</a>
               </p>
             </div>
           </div>

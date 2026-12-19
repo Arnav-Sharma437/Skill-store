@@ -101,9 +101,6 @@ export default function NewBrandSection() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Shop by Brand</h2>
           <div className={styles.yellowBar}></div>
-          <p className={styles.sectionSubtitle}>
-            Trusted brands for professional cleaning and maintenance.
-          </p>
         </div>
 
         <div className={styles.marqueeViewport}>

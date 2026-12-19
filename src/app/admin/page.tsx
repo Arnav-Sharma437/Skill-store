@@ -5908,9 +5908,12 @@ export default function AdminDashboard() {
                 <label>
                   <strong>Brand Logo *</strong>{" "}
                   <span style={{ fontSize: "11px", color: "#0284c7", background: "#e0f2fe", padding: "2px 7px", borderRadius: "4px", fontWeight: "750" }}>
-                    📐 Recommended: 360 × 120 px (3:1 Transparent PNG)
+                    📐 Recommended: 400 × 150 px — Transparent PNG (Without Background)
                   </span>
                 </label>
+                <span style={{ fontSize: "11px", color: "#b45309", display: "block", marginTop: "3px", marginBottom: "6px", fontWeight: "600" }}>
+                  ⚠️ Upload PNG without background so your chosen Slider Box Background Color shows cleanly behind the logo.
+                </span>
                 <div className={styles.uploadRow}>
                   <input
                     id="brand-form-logo"

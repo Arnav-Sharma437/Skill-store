@@ -56,9 +56,6 @@ export default function NewCategorySection() {
           <div>
             <h2 className={styles.sectionTitle}>Shop by Category</h2>
             <div className={styles.yellowBar}></div>
-            <p className={styles.sectionSubtitle}>
-              Browse our wide range of cleaning and maintenance solutions.
-            </p>
           </div>
 
           <Link href="/categories" className={styles.viewAllBtn}>

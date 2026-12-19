@@ -190,11 +190,15 @@ export default function NewHomeHeader() {
   const dbBrandSet = new Set(dbBrands.map((b) => b.id.toLowerCase()));
   const visibleBrands =
     dbBrands.length > 0
-      ? dbBrands.map((b) => ({ ...b, isAvailableInDb: true }))
+      ? dbBrands.map((b) => ({
+          ...b,
+          logo: (b.logo || "").trim() || `/images/brands/${b.id.toLowerCase()}.png`,
+          isAvailableInDb: true,
+        }))
       : [
-          { id: "tuqo", name: "TUQO", isAvailableInDb: dbBrandSet.has("tuqo") },
-          { id: "mitsuki", name: "Mitsuki", isAvailableInDb: dbBrandSet.has("mitsuki") },
-          { id: "metso", name: "Metso", isAvailableInDb: dbBrandSet.has("metso") },
+          { id: "tuqo", name: "TUQO", logo: "/images/brands/tuqo.png", isAvailableInDb: dbBrandSet.has("tuqo") },
+          { id: "mitsuki", name: "Mitsuki", logo: "/images/brands/mitsuki.png", isAvailableInDb: dbBrandSet.has("mitsuki") },
+          { id: "metso", name: "Metso", logo: "/images/brands/metso.png", isAvailableInDb: dbBrandSet.has("metso") },
         ];
 
   return (
@@ -464,7 +468,13 @@ export default function NewHomeHeader() {
                         }}
                         className={styles.dropdownItem}
                       >
-                        <span>{b.name}</span>
+                        <span className={styles.dropdownBrandLeft}>
+                          {b.logo && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={b.logo} alt={b.name} className={styles.dropdownBrandImg} />
+                          )}
+                          <span>{b.name}</span>
+                        </span>
                         <span className={styles.dropdownArrow}>&rsaquo;</span>
                       </Link>
                     ) : (
@@ -479,7 +489,13 @@ export default function NewHomeHeader() {
                         className={styles.dropdownItem}
                         title={`${b.name} - Coming Soon`}
                       >
-                        <span>{b.name}</span>
+                        <span className={styles.dropdownBrandLeft}>
+                          {b.logo && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={b.logo} alt={b.name} className={styles.dropdownBrandImg} />
+                          )}
+                          <span>{b.name}</span>
+                        </span>
                       </a>
                     )
                   )}

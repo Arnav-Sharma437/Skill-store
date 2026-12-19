@@ -110,7 +110,7 @@ export default function Footer() {
                     <polyline points="22,6 12,13 2,6"></polyline>
                   </svg>
                 </span>
-                <span className={styles.contactText}>Email: support.skillstore@gmail.com</span>
+                <span className={styles.contactText}>Email: skillstore.info@gmail.com</span>
               </div>
             </div>
           </div>

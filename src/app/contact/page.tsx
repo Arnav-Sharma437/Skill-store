@@ -86,12 +86,12 @@ export default function ContactPage() {
                   Send us an email for bulk dealer enquiries, quotations, order invoices, or technical assistance.
                 </p>
                 <div className={styles.cardValue}>
-                  <a href="mailto:support.skillstore@gmail.com">support.skillstore@gmail.com</a>
+                  <a href="mailto:skillstore.info@gmail.com">skillstore.info@gmail.com</a>
                 </div>
                 <span className={styles.cardNote}>We reply within 24 hours</span>
 
                 <div className={styles.actionRow}>
-                  <a href="mailto:support.skillstore@gmail.com" className={styles.actionBtn}>
+                  <a href="mailto:skillstore.info@gmail.com" className={styles.actionBtn}>
                     Send Email &rarr;
                   </a>
                 </div>
