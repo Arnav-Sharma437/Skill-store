@@ -469,11 +469,12 @@ export default function NewHomeHeader() {
                         className={styles.dropdownItem}
                       >
                         <span className={styles.dropdownBrandLeft}>
-                          {b.logo && (
+                          {b.logo ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={b.logo} alt={b.name} className={styles.dropdownBrandImg} />
+                          ) : (
+                            <span>{b.name}</span>
                           )}
-                          <span>{b.name}</span>
                         </span>
                         <span className={styles.dropdownArrow}>&rsaquo;</span>
                       </Link>
@@ -490,11 +491,12 @@ export default function NewHomeHeader() {
                         title={`${b.name} - Coming Soon`}
                       >
                         <span className={styles.dropdownBrandLeft}>
-                          {b.logo && (
+                          {b.logo ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={b.logo} alt={b.name} className={styles.dropdownBrandImg} />
+                          ) : (
+                            <span>{b.name}</span>
                           )}
-                          <span>{b.name}</span>
                         </span>
                       </a>
                     )
