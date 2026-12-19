@@ -44,6 +44,7 @@ interface IBrand {
   tagline?: string;
   description?: string;
   bgColor?: string;
+  sliderBgColor?: string;
   enabled?: boolean;
   order?: number;
 }
@@ -239,6 +240,7 @@ export default function AdminDashboard() {
     tagline: string;
     description: string;
     bgColor: string;
+    sliderBgColor: string;
     enabled: boolean;
     order: number;
   }>({
@@ -248,6 +250,7 @@ export default function AdminDashboard() {
     tagline: "",
     description: "",
     bgColor: "#f8fafc",
+    sliderBgColor: "#ffffff",
     enabled: true,
     order: 0,
   });
@@ -1463,6 +1466,7 @@ export default function AdminDashboard() {
       tagline: "",
       description: "",
       bgColor: "#f8fafc",
+      sliderBgColor: "#ffffff",
       enabled: true,
       order: brands.length,
     });
@@ -1479,6 +1483,7 @@ export default function AdminDashboard() {
       tagline: brand.tagline || "",
       description: brand.description || "",
       bgColor: brand.bgColor || "#f8fafc",
+      sliderBgColor: brand.sliderBgColor || "#ffffff",
       enabled: brand.enabled !== false,
       order: brand.order || 0,
     });
@@ -1515,6 +1520,7 @@ export default function AdminDashboard() {
           tagline: brandForm.tagline.trim(),
           description: brandForm.description.trim(),
           bgColor: brandForm.bgColor || "#f8fafc",
+          sliderBgColor: brandForm.sliderBgColor || "#ffffff",
           enabled: brandForm.enabled,
           order: Number(brandForm.order) || 0,
         }),
@@ -6017,6 +6023,58 @@ export default function AdminDashboard() {
                 </div>
                 <span style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "block" }}>
                   Category cards stay white with crisp contrast so all categories remain clearly visible on any background color.
+                </span>
+              </div>
+
+              {/* Brand Slider Box Background Color Picker */}
+              <div className={styles.inputField} style={{ background: "#f8fafc", padding: "12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                <label htmlFor="brand-form-slider-bgcolor" style={{ fontWeight: "750", color: "#0f172a" }}>
+                  🖼️ Brand Slider Box Background Color (Homepage Slider)
+                </label>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "6px", flexWrap: "wrap" }}>
+                  <input
+                    id="brand-form-slider-bgcolor"
+                    type="color"
+                    value={brandForm.sliderBgColor || "#ffffff"}
+                    onChange={(e) => setBrandForm({ ...brandForm, sliderBgColor: e.target.value })}
+                    style={{ width: "44px", height: "38px", padding: "2px", borderRadius: "6px", border: "1px solid #cbd5e1", cursor: "pointer", background: "#ffffff" }}
+                  />
+                  <input
+                    type="text"
+                    value={brandForm.sliderBgColor || "#ffffff"}
+                    onChange={(e) => setBrandForm({ ...brandForm, sliderBgColor: e.target.value })}
+                    placeholder="#ffffff"
+                    style={{ width: "110px", fontFamily: "monospace", fontWeight: "700", fontSize: "13px" }}
+                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                    {[
+                      { label: "Pure White", hex: "#ffffff" },
+                      { label: "Soft Gray", hex: "#f1f5f9" },
+                      { label: "Navy", hex: "#0b1a3d" },
+                      { label: "Slate Dark", hex: "#1e293b" },
+                      { label: "Sky Tint", hex: "#e0f2fe" },
+                      { label: "Warm Cream", hex: "#fef3c7" },
+                      { label: "Crimson Dark", hex: "#7f1d1d" },
+                    ].map((preset) => (
+                      <button
+                        key={`slider-${preset.hex}`}
+                        type="button"
+                        onClick={() => setBrandForm({ ...brandForm, sliderBgColor: preset.hex })}
+                        title={`${preset.label} (${preset.hex})`}
+                        style={{
+                          width: "24px",
+                          height: "24px",
+                          borderRadius: "50%",
+                          background: preset.hex,
+                          border: brandForm.sliderBgColor?.toLowerCase() === preset.hex ? "2.5px solid #0284c7" : "1.5px solid #cbd5e1",
+                          cursor: "pointer",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <span style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "block" }}>
+                  Sets the card box background behind the brand logo in the homepage Shop by Brand slider.
                 </span>
               </div>
 

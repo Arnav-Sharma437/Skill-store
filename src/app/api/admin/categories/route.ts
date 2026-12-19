@@ -35,11 +35,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Missing required fields (ID, Name, Brand, Image)" }, { status: 400 });
     }
 
-    const cleanId = id.trim().toLowerCase().replace(/\s+/g, "-");
-    const existing = await Category.findOne({ id: cleanId });
+    const cleanBrand = brand.trim().toLowerCase();
+    const baseId = id.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "") || "category";
+    let finalId = baseId;
+
+    // Allow same category name across Parent Category ("all") and Brand-wise categories
+    const existing = await Category.findOne({ id: finalId });
     if (existing) {
-      return NextResponse.json({ success: false, error: `Category with ID/slug "${cleanId}" already exists.` }, { status: 400 });
+      const prefix = cleanBrand === "all" ? "main" : cleanBrand;
+      const prefixedId = `${prefix}-${baseId}`;
+      const existingPrefixed = await Category.findOne({ id: prefixedId });
+      if (!existingPrefixed) {
+        finalId = prefixedId;
+      } else {
+        let counter = 2;
+        while (await Category.findOne({ id: `${prefixedId}-${counter}` })) {
+          counter++;
+        }
+        finalId = `${prefixedId}-${counter}`;
+      }
     }
+
+    const finalLink =
+      !link || link.trim() === `/category/${baseId}`
+        ? `/category/${finalId}`
+        : link.trim();
 
     // Auto-calculate order if not provided or 0
     let finalOrder = typeof order === "number" && !isNaN(order) && order > 0 ? order : 0;
@@ -61,11 +81,11 @@ export async function POST(req: NextRequest) {
       : [];
 
     const newCategory = await Category.create({
-      id: cleanId,
+      id: finalId,
       name: name.trim(),
-      brand: brand.trim().toLowerCase(),
+      brand: cleanBrand,
       imageUrl: imageUrl.trim(),
-      link: link ? link.trim() : `/category/${cleanId}`,
+      link: finalLink,
       description: description ? description.trim() : "",
       brandOnly: Boolean(brandOnly),
       subcategories: cleanSubcategories,

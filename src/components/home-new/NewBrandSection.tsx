@@ -8,6 +8,7 @@ interface BrandItem {
   id: string;
   name: string;
   logo: string;
+  sliderBgColor?: string;
   isAvailableInDb: boolean;
 }
 
@@ -60,10 +61,11 @@ export default function NewBrandSection() {
         if (!isMounted) return;
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           const dbBrands: BrandItem[] = json.data.map(
-            (b: { id: string; name: string; logo?: string }) => ({
+            (b: { id: string; name: string; logo?: string; sliderBgColor?: string }) => ({
               id: b.id,
               name: b.name,
               logo: (b.logo || "").trim() || `/images/brands/${b.id.toLowerCase()}.png`,
+              sliderBgColor: (b.sliderBgColor || "").trim() || "#ffffff",
               isAvailableInDb: true,
             })
           );
@@ -112,6 +114,7 @@ export default function NewBrandSection() {
                   key={`${brand.id}-${idx}`}
                   href={`/shop/${brand.id.toLowerCase()}`}
                   className={styles.brandCard}
+                  style={brand.sliderBgColor ? { backgroundColor: brand.sliderBgColor } : undefined}
                   aria-label={`Shop ${brand.name} products`}
                 >
                   <div className={styles.logoWrap}>
@@ -124,6 +127,7 @@ export default function NewBrandSection() {
                   href="#"
                   onClick={(e) => e.preventDefault()}
                   className={`${styles.brandCard} ${styles.brandCardPending}`}
+                  style={brand.sliderBgColor ? { backgroundColor: brand.sliderBgColor } : undefined}
                   aria-label={`${brand.name} (Coming Soon)`}
                   title={`${brand.name} - Coming Soon`}
                 >

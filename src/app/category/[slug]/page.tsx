@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import NewHomeHeader from "@/components/home-new/NewHomeHeader";
 import NewFooter from "@/components/home-new/NewFooter";
 import { useApp } from "@/context/AppContext";
-import { CATEGORIES_DATA, CategoryDetail, CategoryProduct } from "@/data/categories";
+import { CategoryDetail, CategoryProduct } from "@/data/categories";
 import { optimizeProductCard } from "@/lib/imageOptimization";
 import styles from "./CategoryPage.module.css";
 
@@ -35,21 +35,14 @@ export default function CategoryPage({ params }: PageProps) {
   };
 
   const initialDetail: CategoryDetail = useMemo(() => {
-    const directMatch = CATEGORIES_DATA[slug.toLowerCase()];
-    if (directMatch) return directMatch;
-
-    // Fallback dynamic category
+    // Fallback dynamic category without hardcoded subcategories
     const title = formatTitle(slug);
     return {
       slug: slug.toLowerCase(),
       name: title,
       subtitle: "PREMIUM SELECTION",
       description: `Browse our professional quality range of ${title} engineered for exceptional durability and maximum efficiency.`,
-      subCategories: [
-        { name: "High Pressure Washer", slug: "high-pressure-washer" },
-        { name: "Air Compressor", slug: "air-compressor" },
-        { name: "Accessories & Spares", slug: "accessories-spares" }
-      ],
+      subCategories: [],
       products: []
     };
   }, [slug]);
@@ -140,12 +133,7 @@ export default function CategoryPage({ params }: PageProps) {
 
   const currentCategoryDetail = useMemo(() => {
     if (dbCategory) {
-      return {
-        ...dbCategory,
-        subCategories: dbCategory.subCategories && dbCategory.subCategories.length > 0
-          ? dbCategory.subCategories
-          : initialDetail.subCategories
-      };
+      return dbCategory;
     }
     return initialDetail;
   }, [dbCategory, initialDetail]);

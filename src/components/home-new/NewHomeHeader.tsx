@@ -149,13 +149,17 @@ export default function NewHomeHeader() {
     if (!searchQuery.trim() || searchQuery.trim().length < 2) {
       return { products: [], categories: [] };
     }
+    const q = searchQuery.trim().toLowerCase();
     const res = searchProductsAndCategories(searchQuery);
     const productsList = dbSearchProducts.length > 0 ? dbSearchProducts.slice(0, 4) : res.products.slice(0, 4);
+    const matchedDbCats = dbCategories
+      .filter((c) => c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q))
+      .slice(0, 3);
     return {
       products: productsList,
-      categories: res.categories.slice(0, 3),
+      categories: matchedDbCats,
     };
-  }, [searchQuery, dbSearchProducts]);
+  }, [searchQuery, dbSearchProducts, dbCategories]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
