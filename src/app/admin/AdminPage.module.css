@@ -1090,15 +1090,74 @@
 
 .galleryThumbCard {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 82px;
+  height: 82px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  cursor: grab;
+  transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.galleryThumbCard:active {
+  cursor: grabbing;
+}
+
+.galleryThumbMain {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+.galleryThumbDragging {
+  opacity: 0.45;
+  transform: scale(0.95);
+}
+
+.mainImgBadge,
+.orderImgBadge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.2;
+  z-index: 2;
+}
+
+.mainImgBadge {
+  background: #132c66;
+  color: #ffd300;
+}
+
+.orderImgBadge {
+  background: rgba(15, 23, 42, 0.7);
+  color: #ffffff;
+}
+
+.makeMainBtn {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  background: rgba(2, 132, 199, 0.92);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 4px;
+  cursor: pointer;
+  line-height: 1.1;
+  z-index: 2;
+}
+
+.makeMainBtn:hover {
+  background: #0369a1;
 }
 
 .removeGalleryBtn {

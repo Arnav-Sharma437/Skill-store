@@ -98,9 +98,16 @@ export default function NewBrandSection() {
   return (
     <section className={styles.brandSection}>
       <div className="container">
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Shop by Brand</h2>
-          <div className={styles.yellowBar}></div>
+        <div className={styles.headerRow}>
+          <div>
+            <h2 className={styles.sectionTitle}>Shop by Brand</h2>
+            <div className={styles.yellowBar}></div>
+          </div>
+
+          <Link href="/brands" className={styles.viewAllBtn}>
+            <span>View All</span>
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
         </div>
 
         <div className={styles.marqueeViewport}>

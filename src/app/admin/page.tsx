@@ -278,6 +278,22 @@ export default function AdminDashboard() {
   // Search & Filter States
   const [productSearch, setProductSearch] = useState("");
   const [productCategoryFilter, setProductCategoryFilter] = useState("all");
+  const [draggedImgIndex, setDraggedImgIndex] = useState<number | null>(null);
+
+  const reorderProductImages = (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx) return;
+    setProductForm((prev) => {
+      const all = [prev.imageUrl, ...prev.gallery].filter((u) => u && u.trim() !== "");
+      if (fromIdx < 0 || fromIdx >= all.length || toIdx < 0 || toIdx >= all.length) return prev;
+      const [moved] = all.splice(fromIdx, 1);
+      all.splice(toIdx, 0, moved);
+      return {
+        ...prev,
+        imageUrl: all[0] || "",
+        gallery: all.slice(1),
+      };
+    });
+  };
   const [productBrandFilter, setProductBrandFilter] = useState("all");
   const [productStockFilter, setProductStockFilter] = useState("all");
 
@@ -4917,34 +4933,73 @@ export default function AdminDashboard() {
                       />
                     </label>
                   </div>
-                  {productForm.gallery.length > 0 && (
-                    <div className={styles.galleryThumbGrid} style={{ marginTop: "8px" }}>
-                      {productForm.gallery.map((imgUrl, idx) => (
-                        <div key={idx} className={styles.galleryThumbCard}>
-                          <Image
-                            src={optimizeAdminPreview(imgUrl)}
-                            alt={`Gallery ${idx}`}
-                            width={55}
-                            height={55}
-                            loading="lazy"
-                            style={{ objectFit: "contain" }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProductForm((prev) => ({
-                                ...prev,
-                                gallery: prev.gallery.filter((_, i) => i !== idx),
-                              }));
-                            }}
-                            className={styles.removeGalleryBtn}
-                          >
-                            &times;
-                          </button>
+                  {(productForm.imageUrl || productForm.gallery.length > 0) && (() => {
+                    const allImgs = [productForm.imageUrl, ...productForm.gallery].filter((u) => u && u.trim() !== "");
+                    return (
+                      <div style={{ marginTop: "10px" }}>
+                        <div style={{ fontSize: "11.5px", fontWeight: "700", color: "#475569", marginBottom: "6px" }}>
+                          ↕️ Drag &amp; Drop to Rearrange ({allImgs.length} Total — <strong>#1 is Main Image</strong>)
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <div className={styles.galleryThumbGrid}>
+                          {allImgs.map((imgUrl, idx) => (
+                            <div
+                              key={`${imgUrl}-${idx}`}
+                              draggable
+                              onDragStart={() => setDraggedImgIndex(idx)}
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                if (draggedImgIndex !== null) {
+                                  reorderProductImages(draggedImgIndex, idx);
+                                  setDraggedImgIndex(null);
+                                }
+                              }}
+                              onDragEnd={() => setDraggedImgIndex(null)}
+                              className={`${styles.galleryThumbCard} ${idx === 0 ? styles.galleryThumbMain : ""} ${draggedImgIndex === idx ? styles.galleryThumbDragging : ""}`}
+                              title="Drag to reorder"
+                            >
+                              <span className={idx === 0 ? styles.mainImgBadge : styles.orderImgBadge}>
+                                {idx === 0 ? "#1 MAIN" : `#${idx + 1}`}
+                              </span>
+                              <Image
+                                src={optimizeAdminPreview(imgUrl)}
+                                alt={`Product ${idx + 1}`}
+                                width={66}
+                                height={66}
+                                loading="lazy"
+                                style={{ objectFit: "contain", pointerEvents: "none" }}
+                              />
+                              {idx > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => reorderProductImages(idx, 0)}
+                                  className={styles.makeMainBtn}
+                                  title="Move to 1st (Main Image)"
+                                >
+                                  ★ 1st
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = allImgs.filter((_, i) => i !== idx);
+                                  setProductForm((prev) => ({
+                                    ...prev,
+                                    imageUrl: next[0] || "",
+                                    gallery: next.slice(1),
+                                  }));
+                                }}
+                                className={styles.removeGalleryBtn}
+                                title="Remove image"
+                              >
+                                &times;
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
