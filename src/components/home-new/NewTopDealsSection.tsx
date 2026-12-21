@@ -26,13 +26,11 @@ export default function NewTopDealsSection() {
     let isMounted = true;
     async function loadTopDeals() {
       try {
-        // Fetch Top Deal tagged products first; fallback to general discounted products
         const topRes = await fetch(`/api/products?topDeals=true&limit=4&_t=${Date.now()}`, { cache: "no-store" });
-        let items: DealProduct[] = [];
         if (topRes.ok) {
           const topJson = await topRes.json();
-          if (topJson.success && Array.isArray(topJson.data) && topJson.data.length > 0) {
-            items = topJson.data.map((item: {
+          if (topJson.success && Array.isArray(topJson.data) && isMounted) {
+            const items: DealProduct[] = topJson.data.map((item: {
               id: string;
               title: string;
               price: number;
@@ -53,49 +51,8 @@ export default function NewTopDealsSection() {
               isBestSeller: Boolean(item.isBestSeller),
               isTopDeal: Boolean(item.isTopDeal),
             }));
+            setProducts(items.slice(0, 4));
           }
-        }
-
-        if (items.length === 0) {
-          const res = await fetch(`/api/products?limit=12&_t=${Date.now()}`, { cache: "no-store" });
-          if (res.ok) {
-            const json = await res.json();
-            if (json.success && Array.isArray(json.data)) {
-              const allMapped: DealProduct[] = json.data.map((item: {
-                id: string;
-                title: string;
-                price: number;
-                originalPrice?: number;
-                imageUrl: string;
-                inStock?: boolean;
-                stockQuantity?: number;
-                isBestSeller?: boolean;
-                isTopDeal?: boolean;
-              }) => ({
-                id: item.id,
-                title: item.title,
-                price: Number(item.price) || 0,
-                originalPrice: Number(item.originalPrice) || Number(item.price) || 0,
-                imageUrl: item.imageUrl || "/images/products/cdw400.jpg",
-                inStock: item.inStock !== false,
-                stockQuantity: item.stockQuantity,
-                isBestSeller: Boolean(item.isBestSeller),
-                isTopDeal: Boolean(item.isTopDeal),
-              }));
-
-              items = [...allMapped]
-                .sort((a, b) => {
-                  const discA = a.originalPrice > a.price ? (a.originalPrice - a.price) / a.originalPrice : 0;
-                  const discB = b.originalPrice > b.price ? (b.originalPrice - b.price) / b.originalPrice : 0;
-                  return discB - discA;
-                })
-                .slice(0, 4);
-            }
-          }
-        }
-
-        if (isMounted) {
-          setProducts(items.slice(0, 4));
         }
       } catch {
         // Ignore
@@ -109,7 +66,7 @@ export default function NewTopDealsSection() {
     };
   }, []);
 
-  if (loaded && products.length === 0) return null;
+  if (!loaded || products.length === 0) return null;
 
   return (
     <section className={styles.dealsSection}>

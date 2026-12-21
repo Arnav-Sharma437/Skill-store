@@ -167,6 +167,7 @@ export default function CollectionProductsPage({
                 </svg>
                 <span>Back</span>
               </button>
+              <span className={styles.bannerSubtitle}>CURATED COLLECTION</span>
             </div>
 
             <h1 className={styles.bannerTitle}>{title}</h1>

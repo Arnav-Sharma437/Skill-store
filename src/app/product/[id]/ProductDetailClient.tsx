@@ -80,7 +80,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("specification");
+  const [openAccordion, setOpenAccordion] = useState<"description" | "specification" | "box" | null>("description");
   const recentSliderRef = useRef<HTMLDivElement>(null);
 
   const scrollRecentSlider = (direction: "left" | "right") => {
@@ -969,54 +969,122 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                 )}
               </div>
 
-              {/* Dynamic Product Description (from MongoDB) */}
-              <div className={styles.infoSection}>
-                <h4 className={styles.infoHeading}>PRODUCT DESCRIPTION</h4>
-                <ul className={styles.infoList}>
-                  {descItems.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
+              {/* Right-Side Product Accordions: Description, Specification, What's in the Box */}
+              <div className={styles.accordionGroup}>
+                {/* 1. Product Description */}
+                <div className={styles.accordionItem}>
+                  <button
+                    type="button"
+                    className={styles.accordionHeader}
+                    onClick={() => setOpenAccordion(openAccordion === "description" ? null : "description")}
+                    aria-expanded={openAccordion === "description"}
+                  >
+                    <span>Product Description</span>
+                    <svg
+                      className={`${styles.accordionChevron} ${openAccordion === "description" ? styles.accordionChevronOpen : ""}`}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  {openAccordion === "description" && (
+                    <div className={styles.accordionBody}>
+                      {descItems.length > 0 ? (
+                        <ul className={styles.infoList}>
+                          {descItems.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className={styles.accordionEmpty}>No description available.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. Specification */}
+                <div className={styles.accordionItem}>
+                  <button
+                    type="button"
+                    className={styles.accordionHeader}
+                    onClick={() => setOpenAccordion(openAccordion === "specification" ? null : "specification")}
+                    aria-expanded={openAccordion === "specification"}
+                  >
+                    <span>Specification</span>
+                    <svg
+                      className={`${styles.accordionChevron} ${openAccordion === "specification" ? styles.accordionChevronOpen : ""}`}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  {openAccordion === "specification" && (
+                    <div className={styles.accordionBody}>
+                      {specItems.length > 0 ? (
+                        <ul className={styles.infoList}>
+                          {specItems.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className={styles.accordionEmpty}>No specifications listed.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. What's in the Box */}
+                <div className={styles.accordionItem}>
+                  <button
+                    type="button"
+                    className={styles.accordionHeader}
+                    onClick={() => setOpenAccordion(openAccordion === "box" ? null : "box")}
+                    aria-expanded={openAccordion === "box"}
+                  >
+                    <span>What&apos;s in the Box</span>
+                    <svg
+                      className={`${styles.accordionChevron} ${openAccordion === "box" ? styles.accordionChevronOpen : ""}`}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  {openAccordion === "box" && (
+                    <div className={styles.accordionBody}>
+                      {boxItems.length > 0 ? (
+                        <ul className={styles.infoList}>
+                          {boxItems.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className={styles.accordionEmpty}>No package contents listed.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-
-          {/* Specification / What's in the Box tabs */}
-          <div className={styles.tabsSection}>
-            <div className={styles.tabHeaderBar}>
-              <button 
-                onClick={() => setActiveTab("specification")}
-                className={`${styles.tabBtn} ${activeTab === "specification" ? styles.activeTab : ""}`}
-              >
-                Specification
-              </button>
-              <button 
-                onClick={() => setActiveTab("box")}
-                className={`${styles.tabBtn} ${activeTab === "box" ? styles.activeTab : ""}`}
-              >
-                What is in the box?
-              </button>
-            </div>
-
-            <div className={styles.tabContentArea}>
-              {activeTab === "specification" && (
-                <div className={styles.tabPane}>
-                  <ul style={{ listStyleType: "disc", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                    {specItems.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {activeTab === "box" && (
-                <div className={styles.tabPane}>
-                  <ul style={{ listStyleType: "disc", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                    {boxItems.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           </div>
 

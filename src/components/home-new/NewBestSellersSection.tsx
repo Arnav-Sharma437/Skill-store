@@ -62,7 +62,7 @@ export default function NewBestSellersSection() {
     };
   }, []);
 
-  if (loaded && products.length === 0) return null;
+  if (!loaded || products.length === 0) return null;
 
   return (
     <section className={styles.dealsSection}>
