@@ -39,6 +39,7 @@ export interface IProduct extends Document {
   inStock: boolean;
   stockQuantity?: number;
   isBestSeller?: boolean;
+  isTopDeal?: boolean;
   order?: number;
   degrees?: string[];
   sizes?: string[];
@@ -92,6 +93,7 @@ const ProductSchema: Schema = new Schema(
     inStock: { type: Boolean, default: true },
     stockQuantity: { type: Number, default: 10 },
     isBestSeller: { type: Boolean, default: false },
+    isTopDeal: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
     degrees: { type: [String], default: [] },
     sizes: { type: [String], default: [] },

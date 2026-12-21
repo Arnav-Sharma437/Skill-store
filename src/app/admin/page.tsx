@@ -79,6 +79,7 @@ export interface IProduct {
   inStock: boolean;
   stockQuantity?: number;
   isBestSeller?: boolean;
+  isTopDeal?: boolean;
   order?: number;
   rating?: number;
   ratingCount?: number;
@@ -341,6 +342,7 @@ export default function AdminDashboard() {
     inStock: true,
     stockQuantity: "10",
     isBestSeller: false,
+    isTopDeal: false,
     order: "",
     descriptionText: "",
     specificationsText: "",
@@ -1070,6 +1072,7 @@ export default function AdminDashboard() {
       inStock: true,
       stockQuantity: "10",
       isBestSeller: false,
+      isTopDeal: false,
       order: "",
       descriptionText: "",
       specificationsText: "",
@@ -1105,6 +1108,7 @@ export default function AdminDashboard() {
       inStock: prod.inStock !== false,
       stockQuantity: prod.stockQuantity !== undefined ? prod.stockQuantity.toString() : (prod.inStock ? "10" : "0"),
       isBestSeller: Boolean(prod.isBestSeller),
+      isTopDeal: Boolean(prod.isTopDeal),
       order: prod.order !== undefined && prod.order > 0 ? prod.order.toString() : "",
       descriptionText: Array.isArray(prod.description) ? prod.description.join("\n") : "",
       specificationsText: Array.isArray(prod.specifications) ? prod.specifications.join("\n") : "",
@@ -1157,6 +1161,7 @@ export default function AdminDashboard() {
       inStock: finalInStock,
       stockQuantity: parsedStock,
       isBestSeller: Boolean(productForm.isBestSeller),
+      isTopDeal: Boolean(productForm.isTopDeal),
       order: productForm.order !== "" ? Number(productForm.order) : 0,
       description: productForm.descriptionText.split("\n").filter((l) => l.trim().length > 0),
       specifications: productForm.specificationsText.split("\n").filter((l) => l.trim().length > 0),
@@ -1221,6 +1226,27 @@ export default function AdminDashboard() {
       }
     } catch {
       alert("Network error updating best seller status");
+    }
+  };
+
+  const handleTopDealToggle = async (prod: IProduct) => {
+    const updatedStatus = !prod.isTopDeal;
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: prod.id, isTopDeal: updatedStatus }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === prod.id ? { ...p, isTopDeal: updatedStatus } : p))
+        );
+      } else {
+        alert(`Error updating top deal status: ${json.error}`);
+      }
+    } catch {
+      alert("Network error updating top deal status");
     }
   };
 
@@ -2446,6 +2472,11 @@ export default function AdminDashboard() {
                                               ⭐ Best Seller
                                             </span>
                                           )}
+                                          {p.isTopDeal && (
+                                            <span style={{ fontSize: "10.5px", background: "#fee2e2", color: "#b91c1c", padding: "1px 6px", borderRadius: "4px", fontWeight: "800" }}>
+                                              🔥 Top Deal
+                                            </span>
+                                          )}
                                         </div>
                                       </div>
                                     </div>
@@ -2560,9 +2591,22 @@ export default function AdminDashboard() {
                                         background: p.isBestSeller ? "#fef3c7" : "#f1f5f9",
                                         color: p.isBestSeller ? "#b45309" : "#94a3b8"
                                       }}
-                                      title={p.isBestSeller ? "Remove from Best Seller Carousel" : "Add to Best Seller Carousel"}
+                                      title={p.isBestSeller ? "Remove from Best Sellers" : "Add to Best Sellers"}
                                     >
                                       ⭐
+                                    </button>
+
+                                    {/* Top Deal Quick Toggle */}
+                                    <button
+                                      onClick={() => handleTopDealToggle(p)}
+                                      className={styles.iconActionBtn}
+                                      style={{
+                                        background: p.isTopDeal ? "#fee2e2" : "#f1f5f9",
+                                        color: p.isTopDeal ? "#b91c1c" : "#94a3b8"
+                                      }}
+                                      title={p.isTopDeal ? "Remove from Top Deals" : "Add to Top Deals"}
+                                    >
+                                      🔥
                                     </button>
 
                                     {/* View Quick Preview */}
@@ -4807,6 +4851,23 @@ export default function AdminDashboard() {
                       </label>
                       <span style={{ fontSize: "12px", fontWeight: "800", color: productForm.isBestSeller ? "#eab308" : "#94a3b8" }}>
                         {productForm.isBestSeller ? "⭐ BEST SELLER" : "NORMAL"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={styles.inputField} style={{ justifyContent: "center" }}>
+                    <label>Show in Top Deals</label>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "4px" }}>
+                      <label className={styles.switch}>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(productForm.isTopDeal)}
+                          onChange={(e) => setProductForm({ ...productForm, isTopDeal: e.target.checked })}
+                        />
+                        <span className={styles.slider}></span>
+                      </label>
+                      <span style={{ fontSize: "12px", fontWeight: "800", color: productForm.isTopDeal ? "#dc2626" : "#94a3b8" }}>
+                        {productForm.isTopDeal ? "🔥 TOP DEAL" : "NORMAL"}
                       </span>
                     </div>
                   </div>

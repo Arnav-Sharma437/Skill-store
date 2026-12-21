@@ -14,7 +14,8 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category");
     const subCategory = searchParams.get("subCategory");
     const search = searchParams.get("search");
-    const bestSeller = searchParams.get("bestSeller") || searchParams.get("isBestSeller");
+    const bestSeller = searchParams.get("bestSeller") || searchParams.get("isBestSeller") || searchParams.get("bestSellers");
+    const topDeals = searchParams.get("topDeals") || searchParams.get("isTopDeal");
     const inStockOnly = searchParams.get("inStockOnly") === "true";
     const limit = searchParams.get("limit") ? parseInt(searchParams.get("limit")!) : 0;
 
@@ -22,6 +23,10 @@ export async function GET(req: NextRequest) {
 
     if (bestSeller === "true") {
       query.isBestSeller = true;
+    }
+
+    if (topDeals === "true") {
+      query.isTopDeal = true;
     }
 
     if (inStockOnly) {

@@ -109,6 +109,7 @@ export async function POST(req: NextRequest) {
       inStock,
       stockQuantity,
       isBestSeller,
+      isTopDeal,
       order,
       degrees,
       sizes,
@@ -156,6 +157,7 @@ export async function POST(req: NextRequest) {
       inStock: finalInStock,
       stockQuantity: parsedStockQty,
       isBestSeller: Boolean(isBestSeller),
+      isTopDeal: Boolean(isTopDeal),
       order: parsedOrder,
       degrees: Array.isArray(degrees) ? degrees.map((d: string) => String(d).trim()).filter(Boolean) : (typeof degrees === "string" ? degrees.split(",").map((d: string) => d.trim()).filter(Boolean) : []),
       sizes: Array.isArray(sizes) ? sizes.map((s: string) => String(s).trim()).filter(Boolean) : (typeof sizes === "string" ? sizes.split(",").map((s: string) => s.trim()).filter(Boolean) : []),
@@ -199,6 +201,7 @@ export async function PUT(req: NextRequest) {
       inStock,
       stockQuantity,
       isBestSeller,
+      isTopDeal,
       order,
       degrees,
       sizes,
@@ -247,6 +250,7 @@ export async function PUT(req: NextRequest) {
     }
     if (inStock !== undefined) updateFields.inStock = Boolean(inStock);
     if (isBestSeller !== undefined) updateFields.isBestSeller = Boolean(isBestSeller);
+    if (isTopDeal !== undefined) updateFields.isTopDeal = Boolean(isTopDeal);
     if (order !== undefined) {
       const parsed = Number(order);
       updateFields.order = !isNaN(parsed) && parsed >= 0 ? parsed : 0;

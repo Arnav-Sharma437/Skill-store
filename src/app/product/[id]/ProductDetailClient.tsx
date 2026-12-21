@@ -80,7 +80,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("description");
+  const [activeTab, setActiveTab] = useState("specification");
   const recentSliderRef = useRef<HTMLDivElement>(null);
 
   const scrollRecentSlider = (direction: "left" | "right") => {
@@ -969,9 +969,9 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                 )}
               </div>
 
-              {/* Dynamic Product Info List (Description from MongoDB) */}
+              {/* Dynamic Product Description (from MongoDB) */}
               <div className={styles.infoSection}>
-                <h4 className={styles.infoHeading}>PRODUCT INFORMATION</h4>
+                <h4 className={styles.infoHeading}>PRODUCT DESCRIPTION</h4>
                 <ul className={styles.infoList}>
                   {descItems.map((item, idx) => (
                     <li key={idx}>{item}</li>
@@ -981,15 +981,9 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
             </div>
           </div>
 
-          {/* Description / Specification tabs */}
+          {/* Specification / What's in the Box tabs */}
           <div className={styles.tabsSection}>
             <div className={styles.tabHeaderBar}>
-              <button 
-                onClick={() => setActiveTab("description")}
-                className={`${styles.tabBtn} ${activeTab === "description" ? styles.activeTab : ""}`}
-              >
-                Description
-              </button>
               <button 
                 onClick={() => setActiveTab("specification")}
                 className={`${styles.tabBtn} ${activeTab === "specification" ? styles.activeTab : ""}`}
@@ -1005,13 +999,6 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
             </div>
 
             <div className={styles.tabContentArea}>
-              {activeTab === "description" && (
-                <ol className={styles.descriptionList}>
-                  {descItems.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ol>
-              )}
               {activeTab === "specification" && (
                 <div className={styles.tabPane}>
                   <ul style={{ listStyleType: "disc", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>

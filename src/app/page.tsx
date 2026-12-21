@@ -6,6 +6,7 @@ import NewBenefitsStrip from "@/components/home-new/NewBenefitsStrip";
 import NewBrandSection from "@/components/home-new/NewBrandSection";
 import NewCategorySection from "@/components/home-new/NewCategorySection";
 import NewTopDealsSection from "@/components/home-new/NewTopDealsSection";
+import NewBestSellersSection from "@/components/home-new/NewBestSellersSection";
 import NewWhyChooseSection from "@/components/home-new/NewWhyChooseSection";
 import NewTestimonialsSection from "@/components/home-new/NewTestimonialsSection";
 import NewContactStrip from "@/components/home-new/NewContactStrip";
@@ -28,6 +29,7 @@ export default function Home() {
         <NewBrandSection />
         <NewCategorySection />
         <NewTopDealsSection />
+        <NewBestSellersSection />
         <NewWhyChooseSection />
         <NewTestimonialsSection />
         <NewContactStrip />
