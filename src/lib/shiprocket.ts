@@ -608,16 +608,31 @@ export async function createShiprocketOrder(order: IOrder): Promise<{
     hsn: 8424,
   }));
 
-  const paymentMethod = order.paymentMethod?.toLowerCase().includes("cod")
-    ? "COD"
-    : "Prepaid";
+  const isPartialCod =
+    Boolean(order.isPartialCod) ||
+    Boolean(order.paymentMethod?.toLowerCase().includes("partial"));
 
-  const payload = {
+  const paymentMethod =
+    isPartialCod || order.paymentMethod?.toLowerCase().includes("cod")
+      ? "COD"
+      : "Prepaid";
+
+  const fullGrandTotal = Math.max(1, Math.round(order.grandTotal || 1));
+  const advancePaid = isPartialCod
+    ? Math.max(0, Math.round(order.advancePaid || Math.round(fullGrandTotal * 0.3)))
+    : 0;
+  const codBalance = isPartialCod
+    ? Math.max(1, Math.round(order.codAmount || Math.max(1, fullGrandTotal - advancePaid)))
+    : fullGrandTotal;
+
+  const payload: Record<string, unknown> = {
     order_id: order.orderNumber,
     order_date: orderDate,
     pickup_location: pickupLocation,
     channel_id: "",
-    comment: `Skill Store Order #${order.orderNumber}`,
+    comment: isPartialCod
+      ? `Skill Store Order #${order.orderNumber} | Partial COD: Rs.${advancePaid} Paid Online (30%), Rs.${codBalance} Balance COD (70%)`
+      : `Skill Store Order #${order.orderNumber}`,
     billing_customer_name: firstName,
     billing_last_name: lastName,
     billing_address: street,
@@ -645,7 +660,8 @@ export async function createShiprocketOrder(order: IOrder): Promise<{
     giftwrap_charges: 0,
     transaction_charges: 0,
     total_discount: 0,
-    sub_total: Math.max(1, order.grandTotal || 1),
+    sub_total: fullGrandTotal,
+    ...(isPartialCod ? { advance_amount: advancePaid } : {}),
     length: pkgLength,
     breadth: pkgBreadth,
     height: pkgHeight,
