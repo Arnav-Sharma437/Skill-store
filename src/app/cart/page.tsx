@@ -26,6 +26,45 @@ interface RazorpayError {
   };
 }
 
+const INDIAN_STATES = [
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+];
+
 interface OrderSuccessDetails {
   orderNumber: string;
   grandTotal: number;
@@ -62,7 +101,7 @@ export default function CartPage() {
     matchingProductTitle: string;
   } | null>(null);
 
-  // Delivery & Shipping Address State
+  // Delivery & Shipping Address State (kept empty by default)
   const [shippingAddress, setShippingAddress] = useState({
     name: "",
     email: "",
@@ -72,45 +111,6 @@ export default function CartPage() {
     state: "",
     pincode: "",
   });
-
-  // Prefill address from session if available
-  useEffect(() => {
-    let isMounted = true;
-    if (session?.user) {
-      // Fetch saved address from user profile asynchronously
-      fetch("/api/user/addresses")
-        .then((res) => res.json())
-        .then((data) => {
-          if (!isMounted) return;
-          const defaultAddr =
-            data.success && Array.isArray(data.addresses) && data.addresses.length > 0
-              ? data.addresses[0]
-              : null;
-
-          setShippingAddress((prev) => ({
-            name: prev.name || defaultAddr?.name || session.user?.name || "",
-            email: prev.email || defaultAddr?.email || session.user?.email || "",
-            phone: prev.phone || defaultAddr?.phone || "",
-            street: prev.street || defaultAddr?.street || "",
-            city: prev.city || defaultAddr?.city || "",
-            state: prev.state || defaultAddr?.state || "",
-            pincode: prev.pincode || defaultAddr?.pincode || "",
-          }));
-        })
-        .catch(() => {
-          if (isMounted && session.user) {
-            setShippingAddress((prev) => ({
-              ...prev,
-              name: prev.name || session.user?.name || "",
-              email: prev.email || session.user?.email || "",
-            }));
-          }
-        });
-    }
-    return () => {
-      isMounted = false;
-    };
-  }, [session]);
 
   // Auto-fill coupon if provided in query URL (e.g. from Product page)
   useEffect(() => {
@@ -729,7 +729,6 @@ export default function CartPage() {
                       <label>Recipient Name <span style={{ color: "#e11d48" }}>*</span></label>
                       <input
                         type="text"
-                        placeholder="Full Name"
                         value={shippingAddress.name}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, name: e.target.value })}
                         required
@@ -739,7 +738,6 @@ export default function CartPage() {
                       <label>Phone Number <span style={{ color: "#e11d48" }}>*</span></label>
                       <input
                         type="tel"
-                        placeholder="10-digit Mobile Number"
                         value={shippingAddress.phone}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, phone: e.target.value })}
                         required
@@ -749,7 +747,6 @@ export default function CartPage() {
                       <label>Email Address <span style={{ color: "#e11d48" }}>*</span></label>
                       <input
                         type="email"
-                        placeholder="name@example.com (For order confirmation & history tracking)"
                         value={shippingAddress.email}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, email: e.target.value })}
                         required
@@ -759,7 +756,6 @@ export default function CartPage() {
                       <label>Delivery Street Address <span style={{ color: "#e11d48" }}>*</span></label>
                       <input
                         type="text"
-                        placeholder="House / Flat / Shop / Street / Area"
                         value={shippingAddress.street}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, street: e.target.value })}
                         required
@@ -769,7 +765,6 @@ export default function CartPage() {
                       <label>City / Town <span style={{ color: "#e11d48" }}>*</span></label>
                       <input
                         type="text"
-                        placeholder="e.g. New Delhi"
                         value={shippingAddress.city}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
                         required
@@ -777,19 +772,23 @@ export default function CartPage() {
                     </div>
                     <div className={styles.formGroup}>
                       <label>State <span style={{ color: "#e11d48" }}>*</span></label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Delhi"
+                      <select
                         value={shippingAddress.state}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, state: e.target.value })}
                         required
-                      />
+                      >
+                        <option value="">Select State</option>
+                        {INDIAN_STATES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div className={styles.formGroup}>
                       <label>Pincode <span style={{ color: "#e11d48" }}>*</span></label>
                       <input
                         type="text"
-                        placeholder="6-digit Pincode"
                         maxLength={6}
                         value={shippingAddress.pincode}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, pincode: e.target.value })}
