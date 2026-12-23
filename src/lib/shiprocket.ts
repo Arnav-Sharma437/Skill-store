@@ -661,7 +661,12 @@ export async function createShiprocketOrder(order: IOrder): Promise<{
     transaction_charges: 0,
     total_discount: 0,
     sub_total: fullGrandTotal,
-    ...(isPartialCod ? { advance_amount: advancePaid } : {}),
+    ...(isPartialCod
+      ? {
+          partial_cod_collected: String(advancePaid),
+          partial_cod_payment_mode: "online",
+        }
+      : {}),
     length: pkgLength,
     breadth: pkgBreadth,
     height: pkgHeight,
