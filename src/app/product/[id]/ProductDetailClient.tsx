@@ -899,51 +899,6 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                 </div>
               )}
 
-              {/* Partial COD Availability Callout */}
-              {isInStock && activePrice > 0 && (() => {
-                const totalForQty = activePrice * quantity;
-                const advance30 = Math.max(1, Math.round(totalForQty * 0.3));
-                const cod70 = Math.max(0, totalForQty - advance30);
-                return (
-                  <div
-                    style={{
-                      background: "#fefce8",
-                      border: "1.5px solid #fde047",
-                      borderRadius: "10px",
-                      padding: "10px 14px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "10px",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                      <span style={{ fontSize: "13px", fontWeight: 850, color: "#132c66" }}>
-                        🚚 Partial COD Available (30% Advance)
-                      </span>
-                      <span style={{ fontSize: "12px", color: "#475569", fontWeight: 600 }}>
-                        Pay <strong>₹{advance30.toLocaleString("en-IN")}</strong> online now &amp;{" "}
-                        <strong>₹{cod70.toLocaleString("en-IN")}</strong> on delivery
-                      </span>
-                    </div>
-                    <span
-                      style={{
-                        fontSize: "10.5px",
-                        fontWeight: 850,
-                        background: "#132c66",
-                        color: "#ffd300",
-                        padding: "4px 8px",
-                        borderRadius: "6px",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      30% NOW • 70% COD
-                    </span>
-                  </div>
-                );
-              })()}
-
               {/* Action Buttons */}
               <div className={styles.actionsBlock}>
                 {isInStock ? (

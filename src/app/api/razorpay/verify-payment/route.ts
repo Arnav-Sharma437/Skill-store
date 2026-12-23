@@ -19,9 +19,7 @@ export async function POST(req: NextRequest) {
       shippingAddress,
       receipt,
       couponCode,
-      paymentMode,
     } = body;
-    const isPartialCod = paymentMode === "partial_cod";
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return NextResponse.json(
@@ -70,12 +68,6 @@ export async function POST(req: NextRequest) {
 
     // 3. Recalculate verified items & totals securely with coupon
     const verifiedOrder = await calculateVerifiedOrder(items, couponCode);
-    const advancePaid = isPartialCod
-      ? Math.max(1, Math.round(verifiedOrder.grandTotal * 0.3))
-      : verifiedOrder.grandTotal;
-    const codAmount = isPartialCod
-      ? Math.max(0, verifiedOrder.grandTotal - advancePaid)
-      : 0;
 
     // 4. Resolve session & user details
     const session = await getServerSession(authOptions);
@@ -121,10 +113,7 @@ export async function POST(req: NextRequest) {
       currency: "INR",
       paymentStatus: "paid",
       orderStatus: "processing",
-      paymentMethod: isPartialCod ? "Partial COD (30% Prepaid)" : "Razorpay",
-      isPartialCod,
-      advancePaid,
-      codAmount,
+      paymentMethod: "Razorpay",
       razorpayOrderId: razorpay_order_id,
       razorpayPaymentId: razorpay_payment_id,
       razorpaySignature: razorpay_signature,
@@ -216,9 +205,6 @@ export async function POST(req: NextRequest) {
       orderNumber: createdOrder.orderNumber,
       orderId: (createdOrder._id as { toString(): string }).toString(),
       grandTotal: createdOrder.grandTotal,
-      isPartialCod: Boolean(createdOrder.isPartialCod),
-      advancePaid: createdOrder.advancePaid || createdOrder.grandTotal,
-      codAmount: createdOrder.codAmount || 0,
       items: createdOrder.items,
       paymentStatus: "paid",
       orderStatus: createdOrder.orderStatus,

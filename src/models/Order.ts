@@ -43,9 +43,6 @@ export interface IOrder extends Document {
   paymentStatus: "paid" | "failed" | "pending";
   orderStatus: "processing" | "confirmed" | "shipped" | "delivered" | "cancelled";
   paymentMethod: string;
-  isPartialCod?: boolean;
-  advancePaid?: number;
-  codAmount?: number;
   razorpayOrderId: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
@@ -181,18 +178,6 @@ const OrderSchema = new Schema<IOrder>(
     paymentMethod: {
       type: String,
       default: "Razorpay",
-    },
-    isPartialCod: {
-      type: Boolean,
-      default: false,
-    },
-    advancePaid: {
-      type: Number,
-      default: 0,
-    },
-    codAmount: {
-      type: Number,
-      default: 0,
     },
     razorpayOrderId: {
       type: String,

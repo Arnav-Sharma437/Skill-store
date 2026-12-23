@@ -608,36 +608,16 @@ export async function createShiprocketOrder(order: IOrder): Promise<{
     hsn: 8424,
   }));
 
-  const isPartialCod =
-    Boolean(order.isPartialCod) ||
-    Boolean(order.paymentMethod?.toLowerCase().includes("partial"));
-
-  const paymentMethod =
-    isPartialCod || order.paymentMethod?.toLowerCase().includes("cod")
-      ? "COD"
-      : "Prepaid";
-
-  const codBalance = isPartialCod
-    ? Math.max(1, Math.round(order.codAmount || Math.round((order.grandTotal || 1) * 0.7)))
-    : Math.max(1, Math.round(order.grandTotal || 1));
-
-  const advancePaid = isPartialCod
-    ? Math.max(0, Math.round(order.advancePaid || Math.max(0, (order.grandTotal || 0) - codBalance)))
-    : 0;
-
-  const itemsGrossTotal = orderItems.reduce((sum, it) => sum + it.selling_price * it.units, 0);
-  const totalDiscount = isPartialCod
-    ? Math.max(0, itemsGrossTotal - codBalance)
-    : 0;
+  const paymentMethod = order.paymentMethod?.toLowerCase().includes("cod")
+    ? "COD"
+    : "Prepaid";
 
   const payload = {
     order_id: order.orderNumber,
     order_date: orderDate,
     pickup_location: pickupLocation,
     channel_id: "",
-    comment: isPartialCod
-      ? `Skill Store Order #${order.orderNumber} | Partial COD: Rs.${advancePaid} Paid Online (30%), Rs.${codBalance} Balance COD (70%)`
-      : `Skill Store Order #${order.orderNumber}`,
+    comment: `Skill Store Order #${order.orderNumber}`,
     billing_customer_name: firstName,
     billing_last_name: lastName,
     billing_address: street,
@@ -664,8 +644,8 @@ export async function createShiprocketOrder(order: IOrder): Promise<{
     shipping_charges: order.shipping || 0,
     giftwrap_charges: 0,
     transaction_charges: 0,
-    total_discount: totalDiscount,
-    sub_total: codBalance,
+    total_discount: 0,
+    sub_total: Math.max(1, order.grandTotal || 1),
     length: pkgLength,
     breadth: pkgBreadth,
     height: pkgHeight,

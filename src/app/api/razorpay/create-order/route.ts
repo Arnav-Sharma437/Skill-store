@@ -6,8 +6,7 @@ import { getRazorpayClient, calculateVerifiedOrder } from "@/lib/razorpay";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { items, customerDetails, shippingAddress, couponCode, paymentMode } = body;
-    const isPartialCod = paymentMode === "partial_cod";
+    const { items, customerDetails, shippingAddress, couponCode } = body;
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
@@ -34,32 +33,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const advancePaid = isPartialCod
-      ? Math.max(1, Math.round(verifiedOrder.grandTotal * 0.3))
-      : verifiedOrder.grandTotal;
-    const codAmount = isPartialCod
-      ? Math.max(0, verifiedOrder.grandTotal - advancePaid)
-      : 0;
-    const chargeAmountInPaise = isPartialCod
-      ? Math.round(advancePaid * 100)
-      : verifiedOrder.amountInPaise;
-
     // 2. Initialize Razorpay Client
     const razorpay = getRazorpayClient();
     const receiptId = `rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     // 3. Create server-side Razorpay Order
     const razorpayOrder = await razorpay.orders.create({
-      amount: chargeAmountInPaise,
+      amount: verifiedOrder.amountInPaise,
       currency: "INR",
       receipt: receiptId,
       notes: {
         userId: userId || "guest",
         userEmail,
         userName,
-        paymentMode: isPartialCod ? "partial_cod" : "prepaid",
-        advancePaid: String(advancePaid),
-        codAmount: String(codAmount),
         couponCode: verifiedOrder.couponCode || "",
         couponDiscount: String(verifiedOrder.couponDiscount || 0),
         itemCount: String(verifiedOrder.items.length),
@@ -77,9 +63,6 @@ export async function POST(req: NextRequest) {
       currency: razorpayOrder.currency,
       receipt: receiptId,
       keyId,
-      paymentMode: isPartialCod ? "partial_cod" : "prepaid",
-      advancePaid,
-      codAmount,
       subtotal: verifiedOrder.subtotal,
       gst: verifiedOrder.gst,
       couponCode: verifiedOrder.couponCode,

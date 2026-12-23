@@ -29,9 +29,6 @@ interface RazorpayError {
 interface OrderSuccessDetails {
   orderNumber: string;
   grandTotal: number;
-  isPartialCod?: boolean;
-  advancePaid?: number;
-  codAmount?: number;
   itemsCount: number;
   shiprocketStatus?: string;
   shiprocketTrackingUrl?: string;
@@ -44,7 +41,6 @@ export default function CartPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<OrderSuccessDetails | null>(null);
-  const [paymentMode, setPaymentMode] = useState<"prepaid" | "partial_cod">("prepaid");
 
   // Coupon State
   const [couponInput, setCouponInput] = useState("");
@@ -235,8 +231,6 @@ export default function CartPage() {
   const discountAmount = appliedCoupon ? appliedCoupon.discount : 0;
   const gst = 0; // Tax is already included in all product prices
   const grandTotal = Math.max(0, subtotal - discountAmount);
-  const advanceAmount = paymentMode === "partial_cod" ? Math.max(1, Math.round(grandTotal * 0.3)) : grandTotal;
-  const codBalance = paymentMode === "partial_cod" ? Math.max(0, grandTotal - advanceAmount) : 0;
 
   // Load Razorpay Standard Checkout SDK
   const loadRazorpayScript = () => {
@@ -319,7 +313,6 @@ export default function CartPage() {
           selectedVariant: item.selectedVariant,
         })),
         couponCode: appliedCoupon?.code || undefined,
-        paymentMode,
         customerDetails: {
           name: shippingAddress.name.trim() || session?.user?.name || "",
           email: cleanEmail,
@@ -361,10 +354,7 @@ export default function CartPage() {
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: "Skill Store",
-        description:
-          paymentMode === "partial_cod"
-            ? `30% Partial COD Advance (${cart.length} items)`
-            : `Machinery & Power Tools (${cart.length} items)`,
+        description: `Machinery & Power Tools (${cart.length} items)`,
         image: "/images/logos/Skill Store Logo.png",
         order_id: orderData.orderId,
         handler: async function (response: RazorpayResponse) {
@@ -381,7 +371,6 @@ export default function CartPage() {
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
                 couponCode: appliedCoupon?.code || undefined,
-                paymentMode,
                 items: cart.map((item) => ({
                   id: item.id,
                   quantity: item.quantity,
@@ -404,9 +393,6 @@ export default function CartPage() {
               setOrderSuccess({
                 orderNumber: verifyData.orderNumber,
                 grandTotal: verifyData.grandTotal,
-                isPartialCod: verifyData.isPartialCod,
-                advancePaid: verifyData.advancePaid,
-                codAmount: verifyData.codAmount,
                 itemsCount: completedCount,
                 shiprocketStatus: verifyData.shiprocketStatus,
                 shiprocketTrackingUrl: verifyData.shiprocketTrackingUrl,
@@ -505,36 +491,15 @@ export default function CartPage() {
                   <strong>{orderSuccess.orderNumber}</strong>
                 </div>
                 <div className={styles.receiptRow}>
-                  <span>Order Total:</span>
+                  <span>Total Amount Paid:</span>
                   <strong className={styles.receiptAmount}>
                     Rs. {orderSuccess.grandTotal.toLocaleString("en-IN")}.00
                   </strong>
                 </div>
-                {orderSuccess.isPartialCod ? (
-                  <>
-                    <div className={styles.receiptRow}>
-                      <span>30% Advance Paid Online:</span>
-                      <strong style={{ color: "#16a34a" }}>
-                        Rs. {(orderSuccess.advancePaid || 0).toLocaleString("en-IN")}.00
-                      </strong>
-                    </div>
-                    <div className={styles.receiptRow}>
-                      <span>70% Balance (Pay on Delivery):</span>
-                      <strong style={{ color: "#b45309" }}>
-                        Rs. {(orderSuccess.codAmount || 0).toLocaleString("en-IN")}.00
-                      </strong>
-                    </div>
-                    <div className={styles.receiptRow}>
-                      <span>Payment Method:</span>
-                      <span>Partial COD (30% Prepaid + 70% COD)</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className={styles.receiptRow}>
-                    <span>Payment Gateway:</span>
-                    <span>Razorpay Standard Checkout (100% Paid)</span>
-                  </div>
-                )}
+                <div className={styles.receiptRow}>
+                  <span>Payment Gateway:</span>
+                  <span>Razorpay Standard Checkout</span>
+                </div>
                 <div className={styles.receiptRow}>
                   <span>Logistics Partner:</span>
                   <span className={styles.logisticsBadge}>Shiprocket Logistics</span>
@@ -894,89 +859,6 @@ export default function CartPage() {
                     <span>Rs. {grandTotal.toLocaleString("en-IN")}.00</span>
                   </div>
 
-                  {/* Payment Mode Selector: 100% Prepaid vs 30% Partial COD */}
-                  <div style={{ margin: "14px 0", display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ fontSize: "12px", fontWeight: "800", color: "#132c66", letterSpacing: "0.4px", textTransform: "uppercase" }}>
-                      Select Payment Option
-                    </div>
-
-                    <label
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: "10px",
-                        padding: "10px 12px",
-                        borderRadius: "8px",
-                        border: paymentMode === "prepaid" ? "2px solid #132c66" : "1.5px solid #e2e8f0",
-                        background: paymentMode === "prepaid" ? "#f0f9ff" : "#ffffff",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMode"
-                        checked={paymentMode === "prepaid"}
-                        onChange={() => setPaymentMode("prepaid")}
-                        style={{ marginTop: "3px", accentColor: "#132c66" }}
-                      />
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: "13px", fontWeight: "800", color: "#0f172a" }}>
-                          💳 Full Online Payment (100% Prepaid)
-                        </div>
-                        <div style={{ fontSize: "11.5px", color: "#475569", marginTop: "2px" }}>
-                          Pay Rs. {grandTotal.toLocaleString("en-IN")}.00 now via UPI, Card or NetBanking
-                        </div>
-                      </div>
-                    </label>
-
-                    <label
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: "10px",
-                        padding: "10px 12px",
-                        borderRadius: "8px",
-                        border: paymentMode === "partial_cod" ? "2px solid #132c66" : "1.5px solid #e2e8f0",
-                        background: paymentMode === "partial_cod" ? "#fefce8" : "#ffffff",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMode"
-                        checked={paymentMode === "partial_cod"}
-                        onChange={() => setPaymentMode("partial_cod")}
-                        style={{ marginTop: "3px", accentColor: "#132c66" }}
-                      />
-                      <div style={{ flex: 1 }}>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", flexWrap: "wrap" }}>
-                          <span style={{ fontSize: "13px", fontWeight: "800", color: "#0f172a" }}>
-                            🚚 Partial COD (30% Advance)
-                          </span>
-                          <span style={{ fontSize: "10px", fontWeight: "800", background: "#132c66", color: "#ffd300", padding: "2px 6px", borderRadius: "4px" }}>
-                            30% NOW • 70% COD
-                          </span>
-                        </div>
-                        <div style={{ fontSize: "11.5px", color: "#475569", marginTop: "2px" }}>
-                          Pay <strong>Rs. {advanceAmount.toLocaleString("en-IN")}</strong> online now &amp; <strong>Rs. {codBalance.toLocaleString("en-IN")}</strong> on delivery
-                        </div>
-                      </div>
-                    </label>
-                  </div>
-
-                  {paymentMode === "partial_cod" && (
-                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 12px", marginBottom: "10px", display: "flex", flexDirection: "column", gap: "6px", fontSize: "12.5px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "750", color: "#16a34a" }}>
-                        <span>Payable Online Now (30%):</span>
-                        <span>Rs. {advanceAmount.toLocaleString("en-IN")}.00</span>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "750", color: "#b45309" }}>
-                        <span>Cash on Delivery Balance (70%):</span>
-                        <span>Rs. {codBalance.toLocaleString("en-IN")}.00</span>
-                      </div>
-                    </div>
-                  )}
-
                   <div style={{ fontSize: "11px", color: "#166534", background: "#f0fdf4", padding: "6px 10px", borderRadius: "6px", border: "1px solid #bbf7d0", margin: "10px 0", textAlign: "center", fontWeight: "600", lineHeight: 1.4 }}>
                     ✓ All taxes (GST) and shipping charges are included in product price
                   </div>
@@ -997,8 +879,6 @@ export default function CartPage() {
                         <span className={styles.btnSpinner}></span>
                         PROCESSING PAYMENT...
                       </span>
-                    ) : paymentMode === "partial_cod" ? (
-                      `PAY 30% ADVANCE (RS. ${advanceAmount.toLocaleString("en-IN")})`
                     ) : (
                       "PROCEED TO CHECKOUT"
                     )}
