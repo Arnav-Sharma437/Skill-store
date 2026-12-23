@@ -382,14 +382,9 @@ function AccountContent() {
             {/* Left Sidebar */}
             <aside className={styles.sidebar}>
               <div className={styles.profileHeader}>
-                <Image
-                  src={session.user.image || "https://api.dicebear.com/7.x/adventurer/svg?seed=" + encodeURIComponent(session.user.name || "Customer")}
-                  alt={session.user.name || "User"}
-                  width={64}
-                  height={64}
-                  className={styles.avatar}
-                  unoptimized
-                />
+                <div className={styles.avatar} aria-label={session.user.name || "User"}>
+                  {(session.user.name || "S").trim().charAt(0).toUpperCase()}
+                </div>
                 <div className={styles.profileMeta}>
                   <h3>{session.user.name || "Skill Store Member"}</h3>
                   <p>{session.user.email?.includes("@customer.skillstore.in") ? `Mobile: ${session.user.email.split("@")[0]}` : session.user.email}</p>
