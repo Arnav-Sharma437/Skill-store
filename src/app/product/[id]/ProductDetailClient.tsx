@@ -81,6 +81,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState<"description" | "specification" | "box" | null>("description");
+  const [shareCopied, setShareCopied] = useState(false);
   const recentSliderRef = useRef<HTMLDivElement>(null);
 
   const scrollRecentSlider = (direction: "left" | "right") => {
@@ -666,20 +667,82 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                 <h1 className={styles.productTitle}>
                   {product.title}
                 </h1>
-                <button 
-                  onClick={() => toggleWishlist({
-                    id: product.id,
-                    title: product.title,
-                    price: product.price,
-                    imageUrl: product.imageUrl
-                  })} 
-                  className={styles.shareBtn} 
-                  aria-label="Add to wishlist"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill={isFavourite ? "#ef4444" : "none"} stroke={isFavourite ? "#ef4444" : "#132c66"} strokeWidth="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                  </svg>
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0, position: "relative" }}>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+                      const shareText = `${product.title} — ₹${activePrice.toLocaleString("en-IN")} on Skill Store`;
+                      if (typeof navigator !== "undefined" && navigator.share) {
+                        try {
+                          await navigator.share({
+                            title: product.title,
+                            text: shareText,
+                            url: shareUrl,
+                          });
+                          return;
+                        } catch {
+                          // User cancelled or share failed; fallback to copy
+                        }
+                      }
+                      if (typeof navigator !== "undefined" && navigator.clipboard && shareUrl) {
+                        try {
+                          await navigator.clipboard.writeText(shareUrl);
+                          setShareCopied(true);
+                          setTimeout(() => setShareCopied(false), 2200);
+                        } catch {
+                          // Ignore clipboard error
+                        }
+                      }
+                    }}
+                    className={styles.shareBtn}
+                    aria-label="Share product"
+                    title="Share this product"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#132c66" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="18" cy="5" r="3"></circle>
+                      <circle cx="6" cy="12" r="3"></circle>
+                      <circle cx="18" cy="19" r="3"></circle>
+                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                  </button>
+                  {shareCopied && (
+                    <span
+                      style={{
+                        position: "absolute",
+                        top: "100%",
+                        right: 0,
+                        marginTop: "6px",
+                        background: "#132c66",
+                        color: "#ffd300",
+                        fontSize: "11px",
+                        fontWeight: 800,
+                        padding: "4px 8px",
+                        borderRadius: "6px",
+                        whiteSpace: "nowrap",
+                        zIndex: 20,
+                        boxShadow: "0 4px 12px rgba(15,23,42,0.18)",
+                      }}
+                    >
+                      ✓ Link Copied!
+                    </span>
+                  )}
+                  <button 
+                    onClick={() => toggleWishlist({
+                      id: product.id,
+                      title: product.title,
+                      price: product.price,
+                      imageUrl: product.imageUrl
+                    })} 
+                    className={styles.shareBtn} 
+                    aria-label="Add to wishlist"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill={isFavourite ? "#ef4444" : "none"} stroke={isFavourite ? "#ef4444" : "#132c66"} strokeWidth="2">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               {/* In Stock / Out of Stock status & Available Pieces & Dynamic SKU */}
