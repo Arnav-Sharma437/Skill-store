@@ -671,7 +671,10 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                   <button
                     type="button"
                     onClick={async () => {
-                      const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+                      const shareUrl =
+                        typeof window !== "undefined"
+                          ? `${window.location.origin}/product/${encodeURIComponent(product.id)}`
+                          : "";
                       const shareText = `${product.title} — ₹${activePrice.toLocaleString("en-IN")} on Skill Store`;
                       if (typeof navigator !== "undefined" && navigator.share) {
                         try {
