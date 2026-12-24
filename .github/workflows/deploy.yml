@@ -59,6 +59,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             npm install
+            rm -rf .next
             npm run build
             pm2 restart skill-store --update-env || pm2 restart all --update-env
             pm2 save
