@@ -21,6 +21,7 @@ export default function CategoryPage({ params }: PageProps) {
   const { addToCart, toggleWishlist, isInWishlist } = useApp();
 
   const [filterType, setFilterType] = useState("all");
+  const [filterBrand, setFilterBrand] = useState("all");
   const [filterPrice, setFilterPrice] = useState("all");
   const [sortBy, setSortBy] = useState("default");
   const [dbProducts, setDbProducts] = useState<CategoryProduct[]>([]);
@@ -169,9 +170,25 @@ export default function CategoryPage({ params }: PageProps) {
     );
   };
 
+  // Unique brands present in this category
+  const availableBrands = useMemo(() => {
+    const set = new Set<string>();
+    allProducts.forEach((p) => {
+      if (p.brand && p.brand.trim()) {
+        set.add(p.brand.trim().toUpperCase());
+      }
+    });
+    return Array.from(set).sort();
+  }, [allProducts]);
+
   // Filter and Sort Pipeline
   const filteredProducts = useMemo(() => {
     let list = [...allProducts];
+
+    // Filter by Brand
+    if (filterBrand !== "all") {
+      list = list.filter((p) => (p.brand || "").trim().toUpperCase() === filterBrand);
+    }
 
     // Filter by Type
     if (filterType !== "all") {
@@ -201,7 +218,7 @@ export default function CategoryPage({ params }: PageProps) {
     }
 
     return list;
-  }, [allProducts, filterType, filterPrice, sortBy]);
+  }, [allProducts, filterBrand, filterType, filterPrice, sortBy]);
 
   return (
     <>
@@ -275,6 +292,24 @@ export default function CategoryPage({ params }: PageProps) {
               </div>
 
               <div className={styles.controls}>
+                {availableBrands.length > 0 && (
+                  <div className={styles.selectWrapper}>
+                    <select
+                      value={filterBrand}
+                      onChange={(e) => setFilterBrand(e.target.value)}
+                      className={styles.select}
+                      aria-label="Filter by Brand"
+                    >
+                      <option value="all">Brand: All Brands</option>
+                      {availableBrands.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div className={styles.selectWrapper}>
                   <select
                     value={filterPrice}
