@@ -84,6 +84,7 @@ export default function CartPage() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<OrderSuccessDetails | null>(null);
   const [paymentMode, setPaymentMode] = useState<"prepaid" | "partial_cod">("prepaid");
+  const cartVisitTrackedRef = React.useRef(false);
 
   // Coupon State
   const [couponInput, setCouponInput] = useState("");
@@ -238,6 +239,37 @@ export default function CartPage() {
   const advanceAmount = paymentMode === "partial_cod" ? Math.max(1, Math.round(grandTotal * 0.3)) : grandTotal;
   const codBalance = paymentMode === "partial_cod" ? Math.max(0, grandTotal - advanceAmount) : 0;
 
+  const getVisitorId = () => {
+    if (typeof window === "undefined") return "anonymous";
+    let vid = localStorage.getItem("skillstore_visitor_id");
+    if (!vid) {
+      vid = `vis_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem("skillstore_visitor_id", vid);
+    }
+    return vid;
+  };
+
+  useEffect(() => {
+    if (cart.length > 0 && !cartVisitTrackedRef.current) {
+      cartVisitTrackedRef.current = true;
+      fetch("/api/analytics/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventType: "cart_visit",
+          visitorId: getVisitorId(),
+          items: cart.map((c) => ({
+            productId: c.productId || c.id,
+            title: c.title,
+            price: c.price,
+            quantity: c.quantity,
+          })),
+          cartTotal: grandTotal,
+        }),
+      }).catch(() => {});
+    }
+  }, [cart, grandTotal]);
+
   // Load Razorpay Standard Checkout SDK
   const loadRazorpayScript = () => {
     return new Promise<boolean>((resolve) => {
@@ -263,6 +295,29 @@ export default function CartPage() {
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
+
+    // Track Checkout button click with any entered customer details (non-blocking)
+    fetch("/api/analytics/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventType: "checkout_click",
+        visitorId: getVisitorId(),
+        userName: shippingAddress.name.trim(),
+        userEmail: shippingAddress.email.trim(),
+        userPhone: shippingAddress.phone.trim(),
+        city: shippingAddress.city.trim(),
+        state: shippingAddress.state.trim(),
+        paymentMode,
+        items: cart.map((c) => ({
+          productId: c.productId || c.id,
+          title: c.title,
+          price: c.price,
+          quantity: c.quantity,
+        })),
+        cartTotal: grandTotal,
+      }),
+    }).catch(() => {});
     setCheckoutError(null);
 
     // Mandatory Delivery Details Validation

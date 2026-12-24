@@ -281,6 +281,45 @@ export default function AdminDashboard() {
   const [productCategoryFilter, setProductCategoryFilter] = useState("all");
   const [draggedImgIndex, setDraggedImgIndex] = useState<number | null>(null);
 
+  // Cart & Checkout Funnel Analytics State
+  const [funnelDays, setFunnelDays] = useState<string>("30");
+  const [funnelEventFilter, setFunnelEventFilter] = useState<string>("all");
+  const [funnelLoading, setFunnelLoading] = useState<boolean>(false);
+  const [funnelData, setFunnelData] = useState<{
+    summary: {
+      totalAddToCart: number;
+      totalCartVisits: number;
+      totalCheckoutClicks: number;
+      uniqueAddToCartVisitors: number;
+      uniqueCartVisitors: number;
+      uniqueCheckoutVisitors: number;
+    };
+    events: Array<{
+      _id: string;
+      eventType: "add_to_cart" | "cart_visit" | "checkout_click";
+      visitorId: string;
+      userName?: string;
+      userEmail?: string;
+      userPhone?: string;
+      items?: Array<{ productId: string; title: string; price: number; quantity: number }>;
+      cartTotal: number;
+      paymentMode?: string;
+      city?: string;
+      state?: string;
+      createdAt: string;
+    }>;
+  }>({
+    summary: {
+      totalAddToCart: 0,
+      totalCartVisits: 0,
+      totalCheckoutClicks: 0,
+      uniqueAddToCartVisitors: 0,
+      uniqueCartVisitors: 0,
+      uniqueCheckoutVisitors: 0,
+    },
+    events: [],
+  });
+
   const reorderProductImages = (fromIdx: number, toIdx: number) => {
     if (fromIdx === toIdx) return;
     setProductForm((prev) => {
@@ -506,6 +545,27 @@ export default function AdminDashboard() {
     }
   }, []);
 
+  const fetchFunnelAnalytics = useCallback(async (days = funnelDays, evFilter = funnelEventFilter) => {
+    setFunnelLoading(true);
+    try {
+      const res = await fetch(
+        `/api/admin/analytics?days=${encodeURIComponent(days)}&eventType=${encodeURIComponent(evFilter)}&_t=${Date.now()}`,
+        { cache: "no-store" }
+      );
+      const json = await res.json();
+      if (json.success && json.summary) {
+        setFunnelData({
+          summary: json.summary,
+          events: Array.isArray(json.events) ? json.events : [],
+        });
+      }
+    } catch (e) {
+      console.error("Failed to fetch funnel analytics:", e);
+    } finally {
+      setFunnelLoading(false);
+    }
+  }, [funnelDays, funnelEventFilter]);
+
   const saveHomeSettingsSection = async (
     sectionKey: "announcement" | "brandsSection" | "trustMarquee" | "summerOffer",
     updatedData: unknown
@@ -601,6 +661,7 @@ export default function AdminDashboard() {
         fetchCoupons(),
         fetchOrders(),
         fetchHomeSettings(),
+        fetchFunnelAnalytics("30", "all"),
       ]);
     } catch (e) {
       console.error("Initialization failed", e);
@@ -2160,6 +2221,192 @@ export default function AdminDashboard() {
                         </div>
                       )}
                     </div>
+                  </div>
+
+                  {/* Cart & Checkout Funnel Analytics */}
+                  <div className={styles.panelCard} style={{ marginTop: "22px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
+                      <div>
+                        <h3 style={{ margin: 0 }}>🛒 Cart &amp; Checkout Funnel Analytics</h3>
+                        <p style={{ margin: "4px 0 0", fontSize: "12.5px", color: "#64748b" }}>
+                          Track how many users reached Cart, clicked Checkout, and view their details.
+                        </p>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                        <select
+                          value={funnelDays}
+                          onChange={(e) => {
+                            const d = e.target.value;
+                            setFunnelDays(d);
+                            fetchFunnelAnalytics(d, funnelEventFilter);
+                          }}
+                          style={{ padding: "7px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12.5px", fontWeight: "700" }}
+                        >
+                          <option value="7">Last 7 Days</option>
+                          <option value="30">Last 30 Days</option>
+                          <option value="all">All Time</option>
+                        </select>
+                        <select
+                          value={funnelEventFilter}
+                          onChange={(e) => {
+                            const ev = e.target.value;
+                            setFunnelEventFilter(ev);
+                            fetchFunnelAnalytics(funnelDays, ev);
+                          }}
+                          style={{ padding: "7px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12.5px", fontWeight: "700" }}
+                        >
+                          <option value="all">All Actions</option>
+                          <option value="checkout_click">Checkout Clicks Only</option>
+                          <option value="cart_visit">Cart Visits Only</option>
+                          <option value="add_to_cart">Add to Cart Only</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => fetchFunnelAnalytics(funnelDays, funnelEventFilter)}
+                          className={styles.panelActionBtn}
+                          style={{ marginTop: 0, padding: "7px 12px", fontSize: "12px" }}
+                        >
+                          {funnelLoading ? "Refreshing..." : "🔄 Refresh"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Funnel KPIs */}
+                    <div className={styles.statsGrid} style={{ marginBottom: "18px" }}>
+                      <div className={styles.statCard} style={{ borderLeft: "4px solid #0284c7" }}>
+                        <div className={styles.statInfo}>
+                          <span>Add to Cart (Unique / Total)</span>
+                          <strong style={{ color: "#0284c7" }}>
+                            {funnelData.summary.uniqueAddToCartVisitors} / {funnelData.summary.totalAddToCart}
+                          </strong>
+                        </div>
+                      </div>
+                      <div className={styles.statCard} style={{ borderLeft: "4px solid #f59e0b" }}>
+                        <div className={styles.statInfo}>
+                          <span>Reached Cart Page (Unique / Total)</span>
+                          <strong style={{ color: "#b45309" }}>
+                            {funnelData.summary.uniqueCartVisitors} / {funnelData.summary.totalCartVisits}
+                          </strong>
+                        </div>
+                      </div>
+                      <div className={styles.statCard} style={{ borderLeft: "4px solid #10b981" }}>
+                        <div className={styles.statInfo}>
+                          <span>Clicked Checkout (Unique / Total)</span>
+                          <strong style={{ color: "#15803d" }}>
+                            {funnelData.summary.uniqueCheckoutVisitors} / {funnelData.summary.totalCheckoutClicks}
+                          </strong>
+                        </div>
+                      </div>
+                      <div className={styles.statCard} style={{ borderLeft: "4px solid #8b5cf6" }}>
+                        <div className={styles.statInfo}>
+                          <span>Cart → Checkout Rate</span>
+                          <strong style={{ color: "#7c3aed" }}>
+                            {funnelData.summary.uniqueCartVisitors > 0
+                              ? `${Math.min(100, Math.round((funnelData.summary.uniqueCheckoutVisitors / funnelData.summary.uniqueCartVisitors) * 100))}%`
+                              : "0%"}
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Detailed User Activity Table */}
+                    {funnelData.events.length === 0 ? (
+                      <p style={{ color: "#64748b", fontSize: "13px", textAlign: "center", padding: "20px 0" }}>
+                        No cart or checkout activity recorded for this filter yet.
+                      </p>
+                    ) : (
+                      <div style={{ overflowX: "auto" }}>
+                        <table className={styles.dataTable}>
+                          <thead>
+                            <tr>
+                              <th>Date &amp; Time</th>
+                              <th>Action</th>
+                              <th>Customer Details</th>
+                              <th>Products</th>
+                              <th>Cart Value</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {funnelData.events.map((ev) => {
+                              const badgeStyle =
+                                ev.eventType === "checkout_click"
+                                  ? { bg: "#dcfce7", color: "#166534", label: "💳 Clicked Checkout" }
+                                  : ev.eventType === "cart_visit"
+                                    ? { bg: "#fef3c7", color: "#92400e", label: "🛒 Visited Cart" }
+                                    : { bg: "#e0f2fe", color: "#075985", label: "+ Added to Cart" };
+
+                              return (
+                                <tr key={ev._id}>
+                                  <td style={{ fontSize: "12px", color: "#475569", whiteSpace: "nowrap" }}>
+                                    {new Date(ev.createdAt).toLocaleString("en-IN", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </td>
+                                  <td>
+                                    <span
+                                      style={{
+                                        background: badgeStyle.bg,
+                                        color: badgeStyle.color,
+                                        padding: "3px 8px",
+                                        borderRadius: "6px",
+                                        fontSize: "11.5px",
+                                        fontWeight: "800",
+                                        whiteSpace: "nowrap",
+                                        display: "inline-block",
+                                      }}
+                                    >
+                                      {badgeStyle.label}
+                                    </span>
+                                  </td>
+                                  <td style={{ fontSize: "12.5px" }}>
+                                    {ev.userName || ev.userEmail || ev.userPhone ? (
+                                      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                                        {ev.userName && <strong>{ev.userName}</strong>}
+                                        {ev.userPhone && <span>📞 {ev.userPhone}</span>}
+                                        {ev.userEmail && <span style={{ color: "#475569" }}>✉️ {ev.userEmail}</span>}
+                                        {(ev.city || ev.state) && (
+                                          <span style={{ color: "#64748b", fontSize: "11px" }}>
+                                            📍 {[ev.city, ev.state].filter(Boolean).join(", ")}
+                                          </span>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <span style={{ color: "#94a3b8", fontSize: "11.5px" }}>
+                                        Guest ({ev.visitorId.slice(0, 12)})
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td style={{ fontSize: "12px", maxWidth: "260px" }}>
+                                    {ev.items && ev.items.length > 0 ? (
+                                      <ul style={{ margin: 0, paddingLeft: "16px", display: "flex", flexDirection: "column", gap: "2px" }}>
+                                        {ev.items.map((it, i) => (
+                                          <li key={i}>
+                                            {it.title || it.productId} × {it.quantity}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    ) : (
+                                      <span style={{ color: "#94a3b8" }}>-</span>
+                                    )}
+                                  </td>
+                                  <td style={{ fontSize: "12.5px", fontWeight: "800", whiteSpace: "nowrap" }}>
+                                    ₹{(ev.cartTotal || 0).toLocaleString("en-IN")}
+                                    {ev.paymentMode && (
+                                      <div style={{ fontSize: "10.5px", fontWeight: "700", color: ev.paymentMode === "partial_cod" ? "#b45309" : "#0284c7" }}>
+                                        {ev.paymentMode === "partial_cod" ? "Partial COD (30%)" : "100% Prepaid"}
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

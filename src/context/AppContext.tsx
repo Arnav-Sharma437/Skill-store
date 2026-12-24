@@ -148,6 +148,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           },
         ];
       });
+
+      // Track Add-to-Cart analytics event (non-blocking)
+      try {
+        if (typeof window !== "undefined") {
+          let vid = localStorage.getItem("skillstore_visitor_id");
+          if (!vid) {
+            vid = `vis_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            localStorage.setItem("skillstore_visitor_id", vid);
+          }
+          fetch("/api/analytics/track", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              eventType: "add_to_cart",
+              visitorId: vid,
+              items: [
+                {
+                  productId: pId,
+                  title: product.title,
+                  price: product.price,
+                  quantity,
+                },
+              ],
+              cartTotal: (product.price || 0) * quantity,
+            }),
+          }).catch(() => {});
+        }
+      } catch {
+        // Ignore analytics error
+      }
     },
     []
   );
