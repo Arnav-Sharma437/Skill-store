@@ -58,6 +58,14 @@ jobs:
             cd /var/www/skill-store
             git fetch origin main
             git reset --hard origin/main
+
+            # Fix empty NEXTAUTH_URL / NEXTAUTH_URL_INTERNAL that crash next-auth parseUrl("") during SSR
+            for envf in .env .env.local .env.production .env.production.local; do
+              if [ -f "$envf" ]; then
+                sed -i '/^NEXTAUTH_URL=[[:space:]]*$/d; /^NEXTAUTH_URL=""[[:space:]]*$/d; /^NEXTAUTH_URL='\'''\''[[:space:]]*$/d; /^NEXTAUTH_URL_INTERNAL=[[:space:]]*$/d; /^NEXTAUTH_URL_INTERNAL=""[[:space:]]*$/d; /^NEXTAUTH_URL_INTERNAL='\'''\''[[:space:]]*$/d' "$envf"
+              fi
+            done
+
             npm install
             rm -rf .next
             npm run build
