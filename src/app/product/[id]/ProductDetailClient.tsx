@@ -1009,20 +1009,16 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                           padding: "10px 14px",
                           display: "flex",
                           alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: "10px",
+                          justifyContent: "flex-start",
+                          gap: "12px",
                           flexWrap: "wrap",
                         }}
                       >
                         <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                           <span style={{ fontSize: "13px", fontWeight: 850, color: "#15803d" }}>
-                            🎟️ {offerLabel} {c.minOrderAmount && c.minOrderAmount > 0 ? `(Min. ₹${c.minOrderAmount.toLocaleString("en-IN")})` : ""}
+                            🎟️ {c.description && c.description.trim() ? c.description.trim() : offerLabel}{" "}
+                            {c.minOrderAmount && c.minOrderAmount > 0 ? `(Min. ₹${c.minOrderAmount.toLocaleString("en-IN")})` : ""}
                           </span>
-                          {c.description && (
-                            <span style={{ fontSize: "11.5px", color: "#475569", fontWeight: 600 }}>
-                              {c.description}
-                            </span>
-                          )}
                         </div>
                         <button
                           type="button"
@@ -1036,6 +1032,9 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                             }
                           }}
                           style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "6px",
                             background: isCopied ? "#16a34a" : "#132c66",
                             color: isCopied ? "#ffffff" : "#ffd300",
                             border: "none",
@@ -1049,7 +1048,17 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                           }}
                           title="Copy coupon code"
                         >
-                          {isCopied ? "✓ Copied!" : `${c.code} • COPY`}
+                          <span>{isCopied ? "Copied!" : c.code}</span>
+                          {isCopied ? (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                          ) : (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                          )}
                         </button>
                       </div>
                     );
