@@ -5,7 +5,7 @@ import dbConnect from "@/lib/db/mongodb";
 import Order from "@/models/Order";
 import { Product } from "@/lib/schemas";
 import { verifyPaymentSignature, calculateVerifiedOrder } from "@/lib/razorpay";
-import { createShiprocketOrder, estimatePackageSpecs } from "@/lib/shiprocket";
+import { estimatePackageSpecs } from "@/lib/shiprocket";
 
 export async function POST(req: NextRequest) {
   try {
@@ -186,30 +186,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 7. Automatic Shiprocket Order Creation (Safe & resilient)
-    try {
-      const shiprocketResult = await createShiprocketOrder(createdOrder);
-      if (shiprocketResult.success) {
-        createdOrder.shiprocketOrderId = shiprocketResult.shiprocketOrderId || "";
-        createdOrder.shiprocketShipmentId = shiprocketResult.shipmentId || "";
-        createdOrder.shiprocketAwbCode = shiprocketResult.awbCode || "";
-        createdOrder.shiprocketCourierName = shiprocketResult.courierName || "";
-        createdOrder.shiprocketStatus = shiprocketResult.status || "CREATED";
-        createdOrder.shiprocketTrackingUrl = shiprocketResult.trackingUrl || "";
-        createdOrder.orderStatus = "confirmed";
-        await createdOrder.save();
-      } else {
-        createdOrder.shipmentError = shiprocketResult.error || "Shipment creation failed";
-        createdOrder.shiprocketStatus = "pending_shipment";
-        await createdOrder.save();
-      }
-    } catch (shipErr) {
-      console.error("Automatic Shiprocket creation error:", shipErr);
-      createdOrder.shipmentError =
-        shipErr instanceof Error ? shipErr.message : "Shiprocket network exception";
-      createdOrder.shiprocketStatus = "pending_shipment";
-      await createdOrder.save();
-    }
+    // 7. Manual Shiprocket Dispatch: Orders stay in "pending_shipment" until admin dispatches from Admin -> Orders.
 
     return NextResponse.json({
       success: true,
