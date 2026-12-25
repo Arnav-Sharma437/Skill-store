@@ -82,6 +82,31 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState<"description" | "specification" | "box" | null>("description");
   const [shareCopied, setShareCopied] = useState(false);
+  const [visibleCoupons, setVisibleCoupons] = useState<Array<{
+    code: string;
+    description?: string;
+    discountType: "percentage" | "flat";
+    discountValue: number;
+    minOrderAmount?: number;
+  }>>([]);
+  const [copiedCouponCode, setCopiedCouponCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!product?.id) return;
+    let isMounted = true;
+    fetch(`/api/coupons?productId=${encodeURIComponent(product.id)}&_t=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (!isMounted) return;
+        if (json.success && Array.isArray(json.coupons)) {
+          setVisibleCoupons(json.coupons);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [product?.id]);
   const recentSliderRef = useRef<HTMLDivElement>(null);
 
   const scrollRecentSlider = (direction: "left" | "right") => {
@@ -962,6 +987,73 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                   >
                     +
                   </button>
+                </div>
+              )}
+
+              {/* Visible Public Coupons (Admin-selected showOnProductPage: true) */}
+              {visibleCoupons.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "10px" }}>
+                  {visibleCoupons.map((c) => {
+                    const offerLabel =
+                      c.discountType === "percentage"
+                        ? `${c.discountValue}% OFF`
+                        : `Flat ₹${Number(c.discountValue).toLocaleString("en-IN")} OFF`;
+                    const isCopied = copiedCouponCode === c.code;
+                    return (
+                      <div
+                        key={c.code}
+                        style={{
+                          background: "#f0fdf4",
+                          border: "1.5px dashed #16a34a",
+                          borderRadius: "10px",
+                          padding: "10px 14px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "10px",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                          <span style={{ fontSize: "13px", fontWeight: 850, color: "#15803d" }}>
+                            🎟️ {offerLabel} {c.minOrderAmount && c.minOrderAmount > 0 ? `(Min. ₹${c.minOrderAmount.toLocaleString("en-IN")})` : ""}
+                          </span>
+                          {c.description && (
+                            <span style={{ fontSize: "11.5px", color: "#475569", fontWeight: 600 }}>
+                              {c.description}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(c.code);
+                              setCopiedCouponCode(c.code);
+                              setTimeout(() => setCopiedCouponCode(null), 2000);
+                            } catch {
+                              // Ignore
+                            }
+                          }}
+                          style={{
+                            background: isCopied ? "#16a34a" : "#132c66",
+                            color: isCopied ? "#ffffff" : "#ffd300",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "5px 10px",
+                            fontSize: "11.5px",
+                            fontWeight: 850,
+                            cursor: "pointer",
+                            letterSpacing: "0.5px",
+                            whiteSpace: "nowrap",
+                          }}
+                          title="Copy coupon code"
+                        >
+                          {isCopied ? "✓ Copied!" : `${c.code} • COPY`}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 

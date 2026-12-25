@@ -337,6 +337,7 @@ export interface ICoupon extends Document {
   appliesToAll: boolean;
   productIds: string[];
   isActive: boolean;
+  showOnProductPage?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -352,6 +353,7 @@ const CouponSchema: Schema = new Schema(
     appliesToAll: { type: Boolean, default: false },
     productIds: { type: [String], default: [] },
     isActive: { type: Boolean, default: true },
+    showOnProductPage: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

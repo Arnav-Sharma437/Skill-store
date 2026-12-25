@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
       appliesToAll,
       productIds,
       isActive,
+      showOnProductPage,
     } = body;
 
     const cleanCode = (code || "").trim().toUpperCase();
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest) {
       appliesToAll: Boolean(appliesToAll),
       productIds: Array.isArray(productIds) ? productIds.map(String) : [],
       isActive: isActive !== false,
+      showOnProductPage: Boolean(showOnProductPage),
     });
 
     return NextResponse.json(
@@ -96,6 +98,7 @@ export async function PUT(req: NextRequest) {
       appliesToAll,
       productIds,
       isActive,
+      showOnProductPage,
     } = body;
 
     const cleanId = (id || "").trim();
@@ -152,6 +155,9 @@ export async function PUT(req: NextRequest) {
 
     if (isActive !== undefined) {
       updateFields.isActive = Boolean(isActive);
+    }
+    if (showOnProductPage !== undefined) {
+      updateFields.showOnProductPage = Boolean(showOnProductPage);
     }
 
     const updatedCoupon = await Coupon.findOneAndUpdate(

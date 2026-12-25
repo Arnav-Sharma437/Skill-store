@@ -108,6 +108,7 @@ export interface IAdminCoupon {
   appliesToAll: boolean;
   productIds: string[];
   isActive: boolean;
+  showOnProductPage?: boolean;
   createdAt?: string;
 }
 
@@ -209,6 +210,7 @@ export default function AdminDashboard() {
     appliesToAll: boolean;
     productIds: string[];
     isActive: boolean;
+    showOnProductPage: boolean;
   }>({
     id: "",
     code: "",
@@ -219,6 +221,7 @@ export default function AdminDashboard() {
     appliesToAll: false,
     productIds: [],
     isActive: true,
+    showOnProductPage: false,
   });
   const [enquiries, setEnquiries] = useState<IEnquiry[]>([]);
   const [reviews, setReviews] = useState<IAdminReview[]>([]);
@@ -984,6 +987,7 @@ export default function AdminDashboard() {
       appliesToAll: false,
       productIds: [],
       isActive: true,
+      showOnProductPage: false,
     });
     setIsCouponModalOpen(true);
   };
@@ -1001,6 +1005,7 @@ export default function AdminDashboard() {
       appliesToAll: Boolean(c.appliesToAll),
       productIds: Array.isArray(c.productIds) ? [...c.productIds] : [],
       isActive: c.isActive !== false,
+      showOnProductPage: Boolean(c.showOnProductPage),
     });
     setIsCouponModalOpen(true);
   };
@@ -1038,6 +1043,7 @@ export default function AdminDashboard() {
         appliesToAll: couponForm.appliesToAll,
         productIds: couponForm.appliesToAll ? [] : couponForm.productIds,
         isActive: couponForm.isActive,
+        showOnProductPage: Boolean(couponForm.showOnProductPage),
       };
 
       const url = "/api/admin/coupons";
@@ -6623,6 +6629,21 @@ export default function AdminDashboard() {
                 />
                 <label htmlFor="form-coupon-is-active" style={{ fontSize: "13px", fontWeight: "700", color: couponForm.isActive ? "#16a34a" : "#64748b", cursor: "pointer" }}>
                   {couponForm.isActive ? "Coupon is Active & Redeemable" : "Coupon is Disabled"}
+                </label>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", background: couponForm.showOnProductPage ? "#f0f9ff" : "#f8fafc", padding: "10px 12px", borderRadius: "8px", border: `1px solid ${couponForm.showOnProductPage ? "#bae6fd" : "#e2e8f0"}` }}>
+                <input
+                  id="form-coupon-show-product"
+                  type="checkbox"
+                  checked={Boolean(couponForm.showOnProductPage)}
+                  onChange={(e) => setCouponForm({ ...couponForm, showOnProductPage: e.target.checked })}
+                  style={{ width: "16px", height: "16px", accentColor: "#0284c7", cursor: "pointer" }}
+                />
+                <label htmlFor="form-coupon-show-product" style={{ fontSize: "12.5px", fontWeight: "700", color: couponForm.showOnProductPage ? "#0369a1" : "#475569", cursor: "pointer" }}>
+                  {couponForm.showOnProductPage
+                    ? "👁️ Visible on Product Page (Shown above Partial COD box)"
+                    : "🔒 Hidden from Product Page (Private / Checkout-only coupon)"}
                 </label>
               </div>
 
