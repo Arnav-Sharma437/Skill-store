@@ -259,58 +259,13 @@ export async function getShiprocketToken(forceRefresh = false): Promise<string |
  * Intelligent package weight & dimensions estimation for industrial/machinery products
  */
 export function estimatePackageSpecs(items: IOrderItem[]) {
-  let totalWeightKg = 0;
-  let maxDimLength = 20;
-  let maxDimBreadth = 15;
-  let maxDimHeight = 10;
-
-  for (const item of items || []) {
-    const title = (item.title || "").toLowerCase();
-    const qty = Math.max(1, item.quantity || 1);
-
-    let unitWeight = 1.5;
-    let uLength = 25;
-    let uBreadth = 20;
-    let uHeight = 15;
-
-    if (title.includes("compressor")) {
-      unitWeight = 18.0;
-      uLength = 60;
-      uBreadth = 35;
-      uHeight = 55;
-    } else if (title.includes("high pressure washer") || title.includes("washer")) {
-      unitWeight = 9.5;
-      uLength = 40;
-      uBreadth = 30;
-      uHeight = 35;
-    } else if (title.includes("vaccum") || title.includes("vacuum")) {
-      unitWeight = 6.0;
-      uLength = 45;
-      uBreadth = 35;
-      uHeight = 40;
-    } else if (title.includes("cordless") || title.includes("drill") || title.includes("tool")) {
-      unitWeight = 3.0;
-      uLength = 30;
-      uBreadth = 20;
-      uHeight = 15;
-    } else if (title.includes("nozzle") || title.includes("gun") || title.includes("foam") || title.includes("pipe") || title.includes("hose")) {
-      unitWeight = 0.8;
-      uLength = 20;
-      uBreadth = 15;
-      uHeight = 10;
-    }
-
-    totalWeightKg += unitWeight * qty;
-    maxDimLength = Math.max(maxDimLength, uLength);
-    maxDimBreadth = Math.max(maxDimBreadth, uBreadth);
-    maxDimHeight = Math.max(maxDimHeight, uHeight + (qty > 1 ? (qty - 1) * 4 : 0));
-  }
+  const totalQty = (items || []).reduce((sum, item) => sum + Math.max(1, item.quantity || 1), 0);
 
   return {
-    weightKg: Math.max(0.5, Math.round(totalWeightKg * 10) / 10),
-    lengthCm: Math.min(150, Math.round(maxDimLength)),
-    breadthCm: Math.min(150, Math.round(maxDimBreadth)),
-    heightCm: Math.min(150, Math.round(maxDimHeight)),
+    weightKg: Math.max(0.5, Math.round(totalQty * 0.5 * 10) / 10),
+    lengthCm: 20,
+    breadthCm: 15,
+    heightCm: 10,
   };
 }
 
@@ -739,31 +694,8 @@ export async function createShiprocketOrder(order: IOrder): Promise<{
     let courierName = parsed.courierName;
     let status = parsed.status || "NEW";
 
-    // If shipmentId is present but AWB is not yet assigned, attempt automatic AWB assignment
-    if (shipmentId && !awbCode && authResult.token) {
-      try {
-        const awbRes = await fetch("https://apiv2.shiprocket.in/v1/external/courier/assign/awb", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            Authorization: `Bearer ${authResult.token}`,
-          },
-          body: JSON.stringify({ shipment_id: Number(shipmentId) || shipmentId }),
-        });
-        if (awbRes.ok) {
-          const awbData = await awbRes.json().catch(() => ({}));
-          const awbParsed = parseShiprocketOrderData(awbData);
-          if (awbParsed.awbCode) {
-            awbCode = awbParsed.awbCode;
-            courierName = awbParsed.courierName || courierName;
-            status = "AWB_ASSIGNED";
-          }
-        }
-      } catch {
-        // AWB assignment can be completed later by admin in Shiprocket dashboard
-      }
-    }
+    // Do NOT auto-assign AWB/courier here.
+    // Orders must stay in Shiprocket's "New" tab so the team can manually verify weight/dimensions and ship them.
 
     const trackingUrl = awbCode
       ? `https://shiprocket.co/tracking/${awbCode}`
