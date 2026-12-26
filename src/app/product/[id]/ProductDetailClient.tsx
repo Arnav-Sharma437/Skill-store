@@ -467,6 +467,17 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const gallery = useMemo(() => {
     if (!product) return [];
     const list: string[] = [];
+
+    // For Variation Products, show ONLY the variation images (never the main card-only image)
+    if (product.productType === "variation" && product.variants && product.variants.length > 0) {
+      product.variants.forEach((v) => {
+        if (v.imageUrl && !list.includes(v.imageUrl)) {
+          list.push(v.imageUrl);
+        }
+      });
+      if (list.length > 0) return list;
+    }
+
     if (product.imageUrl) list.push(product.imageUrl);
     if (product.gallery && Array.isArray(product.gallery)) {
       product.gallery.forEach((img) => {

@@ -183,7 +183,7 @@ export default function CollectionProductsPage({
                   <select
                     value={filterPrice}
                     onChange={(e) => setFilterPrice(e.target.value)}
-                    className={styles.selectInput}
+                    className={styles.select}
                     aria-label="Filter by price"
                   >
                     <option value="all">Price: All Ranges</option>
@@ -197,7 +197,7 @@ export default function CollectionProductsPage({
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className={styles.selectInput}
+                    className={styles.select}
                     aria-label="Sort products"
                   >
                     <option value="default">Sort By: Featured</option>
@@ -222,7 +222,7 @@ export default function CollectionProductsPage({
               </Link>
             </div>
           ) : (
-            <div className={styles.productGrid}>
+            <div className={styles.productsGrid}>
               {filteredProducts.map((product) => {
                 const discount =
                   product.originalPrice > product.price
