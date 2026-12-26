@@ -19,9 +19,15 @@ export async function POST(req: NextRequest) {
     // Authenticate session if user is logged in
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id || null;
-    const userEmail = (session?.user?.email || customerDetails?.email || "customer@skillstore.in")
-      .toLowerCase()
-      .trim();
+    const enteredEmail = (customerDetails?.email || shippingAddress?.email || "").toLowerCase().trim();
+    const sessionEmail = (session?.user?.email || "").toLowerCase().trim();
+    const userEmail = (
+      (enteredEmail && !enteredEmail.endsWith("@customer.skillstore.in") ? enteredEmail : "") ||
+      (sessionEmail && !sessionEmail.endsWith("@customer.skillstore.in") ? sessionEmail : "") ||
+      enteredEmail ||
+      sessionEmail ||
+      "customer@skillstore.in"
+    );
     const userName = session?.user?.name || customerDetails?.name || "Skill Store Customer";
 
     // 1. Calculate strictly verified prices on server-side (never trusts client price) with coupon

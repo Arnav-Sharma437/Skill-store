@@ -443,9 +443,9 @@ export default function CartPage() {
                 })),
                 receipt: orderData.receipt,
                 customerDetails: {
-                  name: shippingAddress.name || session?.user?.name || orderData.customer?.name || "",
-                  email: session?.user?.email || orderData.customer?.email || "",
-                  phone: shippingAddress.phone || orderData.customer?.phone || "",
+                  name: shippingAddress.name.trim() || session?.user?.name || orderData.customer?.name || "",
+                  email: shippingAddress.email.trim() || orderData.customer?.email || session?.user?.email || "",
+                  phone: shippingAddress.phone.trim() || orderData.customer?.phone || "",
                 },
                 shippingAddress,
               }),

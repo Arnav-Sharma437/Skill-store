@@ -80,14 +80,15 @@ export async function POST(req: NextRequest) {
     // 4. Resolve session & user details
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id || null;
+    const enteredEmail = (customerDetails?.email || shippingAddress?.email || "").toLowerCase().trim();
+    const sessionEmail = (session?.user?.email || "").toLowerCase().trim();
     const userEmail = (
-      session?.user?.email ||
-      customerDetails?.email ||
-      shippingAddress?.email ||
+      (enteredEmail && !enteredEmail.endsWith("@customer.skillstore.in") ? enteredEmail : "") ||
+      (sessionEmail && !sessionEmail.endsWith("@customer.skillstore.in") ? sessionEmail : "") ||
+      enteredEmail ||
+      sessionEmail ||
       "customer@skillstore.in"
-    )
-      .toLowerCase()
-      .trim();
+    );
     const userName =
       session?.user?.name ||
       customerDetails?.name ||
