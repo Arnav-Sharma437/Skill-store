@@ -68,6 +68,8 @@ jobs:
 
             npm install
             rm -rf .next
+            export NEXTAUTH_URL="${NEXTAUTH_URL:-https://www.skillstore.in}"
+            export NEXTAUTH_URL_INTERNAL="${NEXTAUTH_URL_INTERNAL:-http://127.0.0.1:3000}"
             npm run build
             pm2 restart skill-store --update-env || pm2 restart all --update-env
             pm2 save
