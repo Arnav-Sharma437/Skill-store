@@ -38,10 +38,15 @@ interface ProductVariant {
   inStock?: boolean;
   stockQuantity?: number;
   imageUrl?: string;
+  title?: string;
+  description?: string[] | string;
+  specifications?: string[] | string;
+  whatsInBox?: string[] | string;
 }
 
 interface ProductData {
   id: string;
+  productType?: "simple" | "variation";
   title: string;
   price: number;
   originalPrice: number;
@@ -125,6 +130,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedStyle, setSelectedStyle] = useState<string>("");
   const [selectedCustomVariant, setSelectedCustomVariant] = useState<string>("");
+  const [selectedVariationIdx, setSelectedVariationIdx] = useState<number>(0);
 
   // Helper to find image associated with a variant
   const findVariantImage = (type: "degree" | "size" | "style" | "general", value: string): string | null => {
@@ -267,6 +273,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
         const d = foundData;
         const normalized: ProductData = {
           id: String(d.id || cleanId),
+          productType: d.productType === "variation" ? "variation" : "simple",
           title: String(d.title || ""),
           price: Number(d.price) || 0,
           originalPrice: Number(d.originalPrice) || Number(d.price) || 0,
@@ -293,6 +300,14 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
 
         setProduct(normalized);
         let initialImage = normalized.imageUrl;
+
+        // For Variation Products, load directly with Variation #1 (index 0)
+        if (normalized.productType === "variation" && normalized.variants && normalized.variants.length > 0) {
+          setSelectedVariationIdx(0);
+          if (normalized.variants[0]?.imageUrl) {
+            initialImage = normalized.variants[0].imageUrl;
+          }
+        }
 
         if (normalized.degrees && normalized.degrees.length > 0) {
           const d0 = normalized.degrees[0];
@@ -397,6 +412,9 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
     if (!product?.variants || !Array.isArray(product.variants) || product.variants.length === 0) {
       return null;
     }
+    if (product.productType === "variation") {
+      return product.variants[selectedVariationIdx] || product.variants[0] || null;
+    }
     return product.variants.find((v) => {
       const vName = (v.name || "").trim().toLowerCase();
       if (selectedDegree && (vName === selectedDegree.toLowerCase() || (v.degree && v.degree.toLowerCase() === selectedDegree.toLowerCase()))) {
@@ -413,10 +431,17 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
       }
       return false;
     }) || null;
-  }, [product, selectedDegree, selectedSize, selectedStyle, selectedCustomVariant]);
+  }, [product, selectedVariationIdx, selectedDegree, selectedSize, selectedStyle, selectedCustomVariant]);
 
   const activePrice = activeMatchedVariant?.price && activeMatchedVariant.price > 0 ? activeMatchedVariant.price : (product?.price || 0);
-  const activeOriginalPrice = product ? Math.max(product.originalPrice || 0, activePrice) : activePrice;
+  const activeOriginalPrice =
+    activeMatchedVariant?.originalPrice && activeMatchedVariant.originalPrice > 0
+      ? Math.max(activeMatchedVariant.originalPrice, activePrice)
+      : (product ? Math.max(product.originalPrice || 0, activePrice) : activePrice);
+  const displayTitle =
+    product?.productType === "variation" && activeMatchedVariant
+      ? (activeMatchedVariant.title || activeMatchedVariant.name || product.title)
+      : (product?.title || "");
   const savings = product ? Math.max(0, activeOriginalPrice - activePrice) : 0;
   const savingsPercent = activeOriginalPrice > 0 && savings > 0 ? Math.round((savings / activeOriginalPrice) * 100) : 0;
 
@@ -475,9 +500,12 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
     setSelectedImage(gallery[prevIndex]);
   };
 
-  // Convert description to string array
+  // Convert description to string array (uses active variation's description for Variation Products)
   const descItems = useMemo(() => {
     if (!product) return [];
+    const varDesc = product.productType === "variation" ? activeMatchedVariant?.description : undefined;
+    if (Array.isArray(varDesc) && varDesc.length > 0) return varDesc.filter(Boolean);
+    if (typeof varDesc === "string" && varDesc.trim()) return varDesc.split("\n").map((s) => s.trim()).filter(Boolean);
     if (Array.isArray(product.description) && product.description.length > 0) {
       return product.description.filter(Boolean);
     }
@@ -489,10 +517,13 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
       "VERSATILE & RELIABLE - Equipped for robust multi-purpose operation.",
       "PORTABLE & ERGONOMIC - Designed for convenient handling and hassle-free operation."
     ];
-  }, [product]);
+  }, [product, activeMatchedVariant]);
 
   const specItems = useMemo(() => {
     if (!product) return [];
+    const varSpec = product.productType === "variation" ? activeMatchedVariant?.specifications : undefined;
+    if (Array.isArray(varSpec) && varSpec.length > 0) return varSpec.filter(Boolean);
+    if (typeof varSpec === "string" && varSpec.trim()) return varSpec.split("\n").map((s) => s.trim()).filter(Boolean);
     if (Array.isArray(product.specifications) && product.specifications.length > 0) {
       return product.specifications.filter(Boolean);
     }
@@ -501,15 +532,18 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
     }
     return [
       `Brand: ${product.brand || "SkillStore"}`,
-      `Model SKU: ${product.id}`,
+      `Model SKU: ${activeMatchedVariant?.sku || product.id}`,
       `Category: ${product.categoryName || "Machinery"}`,
       "Operating Voltage: 220V - 240V / 50Hz",
       "Warranty: 1 Year Official Manufacturer Warranty"
     ];
-  }, [product]);
+  }, [product, activeMatchedVariant]);
 
   const boxItems = useMemo(() => {
     if (!product) return [];
+    const varBox = product.productType === "variation" ? activeMatchedVariant?.whatsInBox : undefined;
+    if (Array.isArray(varBox) && varBox.length > 0) return varBox.filter(Boolean);
+    if (typeof varBox === "string" && varBox.trim()) return varBox.split("\n").map((s) => s.trim()).filter(Boolean);
     if (Array.isArray(product.whatsInBox) && product.whatsInBox.length > 0) {
       return product.whatsInBox.filter(Boolean);
     }
@@ -517,11 +551,11 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
       return product.whatsInBox.split("\n").map((s) => s.trim()).filter(Boolean);
     }
     return [
-      `1x ${product.title}`,
+      `1x ${displayTitle || product.title}`,
       "1x Accessories / Fittings Set",
       "1x User Instruction Manual & Warranty Card"
     ];
-  }, [product]);
+  }, [product, activeMatchedVariant, displayTitle]);
 
   // Live rating calculation from approved reviews if available
   const displayRating = useMemo(() => {
@@ -690,7 +724,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
             <div className={styles.infoColumn}>
               <div className={styles.headerRow}>
                 <h1 className={styles.productTitle}>
-                  {product.title}
+                  {displayTitle}
                 </h1>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0, position: "relative" }}>
                   <button
@@ -1063,6 +1097,61 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {/* Variation Product Switcher (only for productType === "variation") */}
+              {product.productType === "variation" && product.variants && product.variants.length > 0 && (
+                <div style={{ margin: "12px 0 14px", padding: "12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px" }}>
+                  <div style={{ fontSize: "12px", fontWeight: 800, color: "#132c66", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+                    Select Variation:{" "}
+                    <span style={{ color: "#0284c7" }}>
+                      {activeMatchedVariant?.name || activeMatchedVariant?.title || `#${selectedVariationIdx + 1}`}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                    {product.variants.map((v, idx) => {
+                      const isActive = idx === selectedVariationIdx;
+                      return (
+                        <button
+                          key={v.id || v.sku || idx}
+                          type="button"
+                          onClick={() => {
+                            setSelectedVariationIdx(idx);
+                            if (v.imageUrl) {
+                              setSelectedImage(v.imageUrl);
+                            }
+                            setQuantity(1);
+                          }}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            padding: "6px 12px",
+                            borderRadius: "8px",
+                            border: isActive ? "2px solid #132c66" : "1.5px solid #cbd5e1",
+                            background: isActive ? "#eff6ff" : "#ffffff",
+                            color: isActive ? "#132c66" : "#334155",
+                            fontSize: "12.5px",
+                            fontWeight: 750,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {v.imageUrl && (
+                            <span style={{ width: "26px", height: "26px", position: "relative", display: "inline-block", flexShrink: 0 }}>
+                              <Image src={v.imageUrl} alt={v.name || `Variation ${idx + 1}`} fill sizes="26px" style={{ objectFit: "contain" }} />
+                            </span>
+                          )}
+                          <span>{v.name || v.title || `Variation ${idx + 1}`}</span>
+                          {v.price && v.price > 0 && (
+                            <span style={{ fontSize: "11px", color: "#0284c7", fontWeight: 800 }}>
+                              ₹{Number(v.price).toLocaleString("en-IN")}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 

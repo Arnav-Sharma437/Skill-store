@@ -65,6 +65,16 @@ interface RawVariant {
   inStock?: boolean;
   stockQuantity?: number | string;
   imageUrl?: string;
+  title?: string;
+  description?: string[] | string;
+  specifications?: string[] | string;
+  whatsInBox?: string[] | string;
+}
+
+function toLineArray(val: unknown): string[] {
+  if (Array.isArray(val)) return val.map((x) => String(x).trim()).filter(Boolean);
+  if (typeof val === "string") return val.split("\n").map((x) => x.trim()).filter(Boolean);
+  return [];
 }
 
 function sanitizeVariants(variants: unknown) {
@@ -82,7 +92,11 @@ function sanitizeVariants(variants: unknown) {
     inStock: v.inStock !== undefined ? Boolean(v.inStock) : (v.stockQuantity !== undefined ? Number(v.stockQuantity) > 0 : true),
     stockQuantity: v.stockQuantity !== undefined && v.stockQuantity !== "" ? Math.max(0, Number(v.stockQuantity)) : 10,
     imageUrl: v.imageUrl ? String(v.imageUrl).trim() : "",
-  })).filter(v => v.name || v.degree || v.size || v.style || v.imageUrl || v.sku);
+    title: v.title ? String(v.title).trim() : "",
+    description: toLineArray(v.description),
+    specifications: toLineArray(v.specifications),
+    whatsInBox: toLineArray(v.whatsInBox),
+  })).filter(v => v.name || v.title || v.degree || v.size || v.style || v.imageUrl || v.sku);
 }
 
 export async function POST(req: NextRequest) {
@@ -91,6 +105,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       id,
+      productType,
       title,
       price,
       originalPrice,
@@ -138,6 +153,7 @@ export async function POST(req: NextRequest) {
 
     const newProduct = await Product.create({
       id: id.trim(),
+      productType: productType === "variation" ? "variation" : "simple",
       sku: id.trim(),
       title: title.trim(),
       price: Number(price),
@@ -183,6 +199,7 @@ export async function PUT(req: NextRequest) {
     const body = await req.json();
     const {
       id,
+      productType,
       title,
       price,
       originalPrice,
@@ -221,6 +238,7 @@ export async function PUT(req: NextRequest) {
     const updateFields: Record<string, unknown> = {};
 
     if (title !== undefined) updateFields.title = title.trim();
+    if (productType !== undefined) updateFields.productType = productType === "variation" ? "variation" : "simple";
     if (price !== undefined) updateFields.price = Number(price);
     if (originalPrice !== undefined) updateFields.originalPrice = Number(originalPrice);
     if (imageUrl !== undefined) updateFields.imageUrl = imageUrl.trim();

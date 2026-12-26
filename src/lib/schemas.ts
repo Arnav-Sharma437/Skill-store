@@ -14,11 +14,16 @@ export interface IProductVariant {
   inStock?: boolean;
   stockQuantity?: number;
   imageUrl?: string;
+  title?: string;
+  description?: string[];
+  specifications?: string[];
+  whatsInBox?: string[];
 }
 
 // Product Interface
 export interface IProduct extends Document {
   id: string;
+  productType?: "simple" | "variation";
   slug?: string;
   sku?: string;
   title: string;
@@ -66,6 +71,10 @@ const ProductVariantSchema: Schema = new Schema(
     inStock: { type: Boolean, default: true },
     stockQuantity: { type: Number, default: 10 },
     imageUrl: { type: String, default: "" },
+    title: { type: String, default: "" },
+    description: { type: [String], default: [] },
+    specifications: { type: [String], default: [] },
+    whatsInBox: { type: [String], default: [] },
   },
   { _id: false }
 );
@@ -73,6 +82,7 @@ const ProductVariantSchema: Schema = new Schema(
 const ProductSchema: Schema = new Schema(
   {
     id: { type: String, required: true, unique: true },
+    productType: { type: String, enum: ["simple", "variation"], default: "simple" },
     slug: { type: String, default: "" },
     sku: { type: String, default: "" },
     title: { type: String, required: true },

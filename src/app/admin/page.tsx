@@ -62,10 +62,18 @@ export interface IAdminVariant {
   inStock?: boolean;
   stockQuantity?: number | string;
   imageUrl: string;
+  title?: string;
+  description?: string[];
+  specifications?: string[];
+  whatsInBox?: string[];
+  descriptionText?: string;
+  specificationsText?: string;
+  whatsInBoxText?: string;
 }
 
 export interface IProduct {
   id: string;
+  productType?: "simple" | "variation";
   title: string;
   price: number;
   originalPrice: number;
@@ -371,6 +379,7 @@ export default function AdminDashboard() {
   // Product Form State
   const [productForm, setProductForm] = useState({
     id: "",
+    productType: "simple" as "simple" | "variation",
     title: "",
     price: "",
     originalPrice: "",
@@ -1126,6 +1135,7 @@ export default function AdminDashboard() {
     setUploadError(null);
     setProductForm({
       id: "",
+      productType: "simple",
       title: "",
       price: "",
       originalPrice: "",
@@ -1162,6 +1172,7 @@ export default function AdminDashboard() {
     setUploadError(null);
     setProductForm({
       id: prod.id,
+      productType: (prod.productType === "variation" ? "variation" : "simple") as "simple" | "variation",
       title: prod.title,
       price: prod.price ? prod.price.toString() : "",
       originalPrice: prod.originalPrice ? prod.originalPrice.toString() : "",
@@ -1196,6 +1207,10 @@ export default function AdminDashboard() {
         inStock: v.inStock !== false,
         stockQuantity: v.stockQuantity !== undefined ? v.stockQuantity.toString() : "10",
         imageUrl: v.imageUrl || "",
+        title: v.title || "",
+        descriptionText: Array.isArray(v.description) ? v.description.join("\n") : "",
+        specificationsText: Array.isArray(v.specifications) ? v.specifications.join("\n") : "",
+        whatsInBoxText: Array.isArray(v.whatsInBox) ? v.whatsInBox.join("\n") : "",
       })) : [],
       couponCode: prod.couponCode || "",
       couponDiscountType: prod.couponDiscountType || "flat",
@@ -1215,6 +1230,7 @@ export default function AdminDashboard() {
 
     const payload = {
       id: productForm.id.trim(),
+      productType: productForm.productType === "variation" ? "variation" : "simple",
       title: productForm.title.trim(),
       price: Number(productForm.price),
       originalPrice: Number(productForm.originalPrice || productForm.price),
@@ -1249,7 +1265,11 @@ export default function AdminDashboard() {
         inStock: v.inStock !== false && (v.stockQuantity === undefined || Number(v.stockQuantity) > 0),
         stockQuantity: v.stockQuantity !== undefined && v.stockQuantity !== "" ? Number(v.stockQuantity) : 10,
         imageUrl: (v.imageUrl || "").trim(),
-      })).filter((v) => v.name || v.imageUrl || v.sku),
+        title: (v.title || "").trim(),
+        description: (v.descriptionText || "").split("\n").map((s) => s.trim()).filter(Boolean),
+        specifications: (v.specificationsText || "").split("\n").map((s) => s.trim()).filter(Boolean),
+        whatsInBox: (v.whatsInBoxText || "").split("\n").map((s) => s.trim()).filter(Boolean),
+      })).filter((v) => v.name || v.title || v.imageUrl || v.sku),
       couponCode: productForm.couponCode.trim().toUpperCase(),
       couponDiscountType: productForm.couponDiscountType,
       couponDiscountValue: productForm.couponDiscountValue ? Number(productForm.couponDiscountValue) : 0,
@@ -4740,6 +4760,33 @@ export default function AdminDashboard() {
               {/* 1. Essential Product Info & SKU Coupon */}
               <div className={styles.formSection}>
                 <div className={styles.sectionHeader}>1. Basic Details, SKU &amp; SKU-Locked Coupon</div>
+                {/* Product Type Selector */}
+                <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", background: productForm.productType === "variation" ? "#eff6ff" : "#f8fafc", border: `1.5px solid ${productForm.productType === "variation" ? "#38b6ff" : "#e2e8f0"}`, borderRadius: "10px", padding: "12px 14px", marginBottom: "14px" }}>
+                  <label style={{ fontSize: "13px", fontWeight: "800", color: "#132c66", margin: 0 }}>Product Type:</label>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", fontWeight: "700", cursor: "pointer" }}>
+                    <input
+                      type="radio"
+                      name="productType"
+                      checked={productForm.productType === "simple"}
+                      onChange={() => setProductForm({ ...productForm, productType: "simple" })}
+                    />
+                    Simple Product
+                  </label>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", fontWeight: "700", color: "#0369a1", cursor: "pointer" }}>
+                    <input
+                      type="radio"
+                      name="productType"
+                      checked={productForm.productType === "variation"}
+                      onChange={() => setProductForm({ ...productForm, productType: "variation" })}
+                    />
+                    🔀 Variation Product (Card uses main details; Detail page opens Variation #1)
+                  </label>
+                  {productForm.productType === "variation" && (
+                    <span style={{ fontSize: "11.5px", color: "#0369a1", width: "100%" }}>
+                      💡 Main Title, Image &amp; Price above appear <strong>only on listing cards</strong>. On the product detail page, Variation #1 loads automatically with its own Title, Price, Description, Specifications &amp; What&apos;s in the Box (configured in Section 5 below).
+                    </span>
+                  )}
+                </div>
                 <div className={styles.inputGrid3}>
                   <div className={styles.inputField}>
                     <label htmlFor="form-prod-id">Product SKU *</label>
@@ -5451,7 +5498,8 @@ export default function AdminDashboard() {
                       </div>
 
                       {productForm.variants.map((variant, index) => (
-                        <div key={variant.id || index} className={styles.variantCardRow}>
+                        <div key={variant.id || index} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                        <div className={styles.variantCardRow}>
                           {/* Variant Type */}
                           <select
                             value={variant.type || "general"}
@@ -5544,6 +5592,74 @@ export default function AdminDashboard() {
                           >
                             &times;
                           </button>
+                        </div>
+
+                        {productForm.productType === "variation" && (
+                          <div style={{ background: "#f0f9ff", border: "1.5px solid #bae6fd", borderRadius: "8px", padding: "12px", display: "flex", flexDirection: "column", gap: "10px", marginBottom: "8px" }}>
+                            <div style={{ fontSize: "11.5px", fontWeight: "800", color: "#0369a1" }}>
+                              🔀 Variation #{index + 1} Full Details {index === 0 ? "(Shown First on Detail Page)" : ""}
+                            </div>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px" }}>
+                              <div className={styles.inputField}>
+                                <label>Variation Full Title *</label>
+                                <input
+                                  type="text"
+                                  placeholder="Full product title for this variation"
+                                  value={variant.title || ""}
+                                  onChange={(e) => updateVariantField(index, "title", e.target.value)}
+                                />
+                              </div>
+                              <div className={styles.inputField}>
+                                <label>MRP Price (₹)</label>
+                                <input
+                                  type="number"
+                                  placeholder="MRP"
+                                  value={variant.originalPrice || ""}
+                                  onChange={(e) => updateVariantField(index, "originalPrice", e.target.value)}
+                                />
+                              </div>
+                              <div className={styles.inputField}>
+                                <label>Stock Quantity</label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  placeholder="10"
+                                  value={variant.stockQuantity ?? "10"}
+                                  onChange={(e) => updateVariantField(index, "stockQuantity", e.target.value)}
+                                />
+                              </div>
+                            </div>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "10px" }}>
+                              <div className={styles.inputField}>
+                                <label>Description (1 bullet per line)</label>
+                                <textarea
+                                  rows={3}
+                                  placeholder="Feature line 1&#10;Feature line 2"
+                                  value={variant.descriptionText || ""}
+                                  onChange={(e) => updateVariantField(index, "descriptionText", e.target.value)}
+                                />
+                              </div>
+                              <div className={styles.inputField}>
+                                <label>Specifications (1 per line)</label>
+                                <textarea
+                                  rows={3}
+                                  placeholder="Spec 1&#10;Spec 2"
+                                  value={variant.specificationsText || ""}
+                                  onChange={(e) => updateVariantField(index, "specificationsText", e.target.value)}
+                                />
+                              </div>
+                              <div className={styles.inputField}>
+                                <label>What&apos;s in the Box (1 per line)</label>
+                                <textarea
+                                  rows={3}
+                                  placeholder="1 x Unit&#10;1 x Manual"
+                                  value={variant.whatsInBoxText || ""}
+                                  onChange={(e) => updateVariantField(index, "whatsInBoxText", e.target.value)}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
                         </div>
                       ))}
                     </div>
