@@ -142,17 +142,6 @@ export default function NewFooter() {
       <div className={styles.bottomBar}>
         <div className={`${styles.bottomInner} container`}>
           <p className={styles.copyrightText}>&copy; 2026 Skill Store. All Rights Reserved.</p>
-          <p className={styles.developerText}>
-            Developed by{" "}
-            <a
-              href="https://www.arnavtrinity.si/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.developerLink}
-            >
-              Arnav Trinity
-            </a>
-          </p>
         </div>
       </div>
     </footer>

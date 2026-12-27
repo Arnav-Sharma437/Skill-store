@@ -155,17 +155,6 @@ export default function Footer() {
       <div className={styles.copyrightBar}>
         <div className={`${styles.copyrightContainer} container`}>
           <p className={styles.copyrightText}>COPYRIGHT © 2026 SKILLSTORE ALL RIGHT RESERVED</p>
-          <p className={styles.developerText}>
-            Developed by{" "}
-            <a
-              href="https://www.arnavtrinity.si/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.developerLink}
-            >
-              Arnav Trinity
-            </a>
-          </p>
         </div>
       </div>
     </footer>
