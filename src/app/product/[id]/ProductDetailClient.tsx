@@ -48,6 +48,7 @@ interface ProductVariant {
 interface ProductData {
   id: string;
   productType?: "simple" | "variation";
+  variationHeading?: string;
   title: string;
   price: number;
   originalPrice: number;
@@ -275,6 +276,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
         const normalized: ProductData = {
           id: String(d.id || cleanId),
           productType: d.productType === "variation" ? "variation" : "simple",
+          variationHeading: d.variationHeading ? String(d.variationHeading).trim() : "Select Variation",
           title: String(d.title || ""),
           price: Number(d.price) || 0,
           originalPrice: Number(d.originalPrice) || Number(d.price) || 0,
@@ -1117,7 +1119,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
               {product.productType === "variation" && product.variants && product.variants.length > 0 && (
                 <div style={{ margin: "12px 0 14px", padding: "12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px" }}>
                   <div style={{ fontSize: "12px", fontWeight: 800, color: "#132c66", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.4px" }}>
-                    Select Variation:{" "}
+                    {product.variationHeading || "Select Variation"}:{" "}
                     <span style={{ color: "#0284c7" }}>
                       {activeMatchedVariant?.name || activeMatchedVariant?.title || `#${selectedVariationIdx + 1}`}
                     </span>

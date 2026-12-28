@@ -108,6 +108,7 @@ export async function POST(req: NextRequest) {
     const {
       id,
       productType,
+      variationHeading,
       title,
       price,
       originalPrice,
@@ -156,6 +157,7 @@ export async function POST(req: NextRequest) {
     const newProduct = await Product.create({
       id: id.trim(),
       productType: productType === "variation" ? "variation" : "simple",
+      variationHeading: variationHeading ? String(variationHeading).trim() : "Select Variation",
       sku: id.trim(),
       title: title.trim(),
       price: Number(price),
@@ -202,6 +204,7 @@ export async function PUT(req: NextRequest) {
     const {
       id,
       productType,
+      variationHeading,
       title,
       price,
       originalPrice,
@@ -241,6 +244,7 @@ export async function PUT(req: NextRequest) {
 
     if (title !== undefined) updateFields.title = title.trim();
     if (productType !== undefined) updateFields.productType = productType === "variation" ? "variation" : "simple";
+    if (variationHeading !== undefined) updateFields.variationHeading = String(variationHeading).trim() || "Select Variation";
     if (price !== undefined) updateFields.price = Number(price);
     if (originalPrice !== undefined) updateFields.originalPrice = Number(originalPrice);
     if (imageUrl !== undefined) updateFields.imageUrl = imageUrl.trim();

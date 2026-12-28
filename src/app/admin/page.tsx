@@ -75,6 +75,7 @@ export interface IAdminVariant {
 export interface IProduct {
   id: string;
   productType?: "simple" | "variation";
+  variationHeading?: string;
   title: string;
   price: number;
   originalPrice: number;
@@ -381,6 +382,7 @@ export default function AdminDashboard() {
   const [productForm, setProductForm] = useState({
     id: "",
     productType: "simple" as "simple" | "variation",
+    variationHeading: "Select Variation",
     title: "",
     price: "",
     originalPrice: "",
@@ -1158,6 +1160,7 @@ export default function AdminDashboard() {
     setProductForm({
       id: "",
       productType: "simple",
+      variationHeading: "Select Variation",
       title: "",
       price: "",
       originalPrice: "",
@@ -1195,6 +1198,7 @@ export default function AdminDashboard() {
     setProductForm({
       id: prod.id,
       productType: (prod.productType === "variation" ? "variation" : "simple") as "simple" | "variation",
+      variationHeading: prod.variationHeading || "Select Variation",
       title: prod.title,
       price: prod.price ? prod.price.toString() : "",
       originalPrice: prod.originalPrice ? prod.originalPrice.toString() : "",
@@ -1254,6 +1258,7 @@ export default function AdminDashboard() {
     const payload = {
       id: productForm.id.trim(),
       productType: productForm.productType === "variation" ? "variation" : "simple",
+      variationHeading: (productForm.variationHeading || "Select Variation").trim(),
       title: productForm.title.trim(),
       price: Number(productForm.price),
       originalPrice: Number(productForm.originalPrice || productForm.price),
@@ -4806,9 +4811,24 @@ export default function AdminDashboard() {
                     🔀 Variation Product (Card uses main details; Detail page opens Variation #1)
                   </label>
                   {productForm.productType === "variation" && (
-                    <span style={{ fontSize: "11.5px", color: "#0369a1", width: "100%" }}>
-                      💡 Main Title, Image &amp; Price above appear <strong>only on listing cards</strong>. On the product detail page, Variation #1 loads automatically with its own Title, Price, Description, Specifications &amp; What&apos;s in the Box (configured in Section 5 below).
-                    </span>
+                    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <span style={{ fontSize: "11.5px", color: "#0369a1" }}>
+                        💡 Main Title, Image &amp; Price above appear <strong>only on listing cards</strong>. On the product detail page, Variation #1 loads automatically with its own Title, Price, Description, Specifications &amp; What&apos;s in the Box (configured in Section 5 below).
+                      </span>
+                      <div className={styles.inputField} style={{ maxWidth: "360px", margin: 0 }}>
+                        <label htmlFor="form-variation-heading" style={{ color: "#132c66", fontWeight: "750" }}>
+                          Variation Heading (Shown above variation boxes)
+                        </label>
+                        <input
+                          id="form-variation-heading"
+                          type="text"
+                          placeholder="e.g. Select Size, Choose Length, Select Model"
+                          value={productForm.variationHeading}
+                          onChange={(e) => setProductForm({ ...productForm, variationHeading: e.target.value })}
+                          style={{ background: "#ffffff" }}
+                        />
+                      </div>
+                    </div>
                   )}
                 </div>
                 <div className={styles.inputGrid3}>

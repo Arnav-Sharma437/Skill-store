@@ -25,6 +25,7 @@ export interface IProductVariant {
 export interface IProduct extends Document {
   id: string;
   productType?: "simple" | "variation";
+  variationHeading?: string;
   slug?: string;
   sku?: string;
   title: string;
@@ -85,6 +86,7 @@ const ProductSchema: Schema = new Schema(
   {
     id: { type: String, required: true, unique: true },
     productType: { type: String, enum: ["simple", "variation"], default: "simple" },
+    variationHeading: { type: String, default: "Select Variation" },
     slug: { type: String, default: "" },
     sku: { type: String, default: "" },
     title: { type: String, required: true },
