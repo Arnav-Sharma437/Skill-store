@@ -865,8 +865,9 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
                 <span className={styles.reviewsCount}>({totalReviewsCount} Verified Customer {totalReviewsCount === 1 ? "Review" : "Reviews"})</span>
               </div>
 
-              {/* Variant Selectors: Degree, Size, Style & Custom Variants */}
-              {((product.degrees && product.degrees.length > 0) ||
+              {/* Variant Selectors: Degree, Size, Style & Custom Variants (Simple products only) */}
+              {product.productType !== "variation" &&
+                ((product.degrees && product.degrees.length > 0) ||
                 (product.sizes && product.sizes.length > 0) ||
                 (product.styles && product.styles.length > 0) ||
                 (product.variants && product.variants.length > 0)) && (
