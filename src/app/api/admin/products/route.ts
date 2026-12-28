@@ -65,6 +65,7 @@ interface RawVariant {
   inStock?: boolean;
   stockQuantity?: number | string;
   imageUrl?: string;
+  gallery?: string[];
   title?: string;
   description?: string[] | string;
   specifications?: string[] | string;
@@ -92,6 +93,7 @@ function sanitizeVariants(variants: unknown) {
     inStock: v.inStock !== undefined ? Boolean(v.inStock) : (v.stockQuantity !== undefined ? Number(v.stockQuantity) > 0 : true),
     stockQuantity: v.stockQuantity !== undefined && v.stockQuantity !== "" ? Math.max(0, Number(v.stockQuantity)) : 10,
     imageUrl: v.imageUrl ? String(v.imageUrl).trim() : "",
+    gallery: Array.isArray(v.gallery) ? v.gallery.map((g) => String(g).trim()).filter(Boolean) : [],
     title: v.title ? String(v.title).trim() : "",
     description: toLineArray(v.description),
     specifications: toLineArray(v.specifications),

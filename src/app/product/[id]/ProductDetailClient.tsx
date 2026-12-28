@@ -38,6 +38,7 @@ interface ProductVariant {
   inStock?: boolean;
   stockQuantity?: number;
   imageUrl?: string;
+  gallery?: string[];
   title?: string;
   description?: string[] | string;
   specifications?: string[] | string;
@@ -468,13 +469,14 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
     if (!product) return [];
     const list: string[] = [];
 
-    // For Variation Products, show ONLY the variation images (never the main card-only image)
-    if (product.productType === "variation" && product.variants && product.variants.length > 0) {
-      product.variants.forEach((v) => {
-        if (v.imageUrl && !list.includes(v.imageUrl)) {
-          list.push(v.imageUrl);
-        }
-      });
+    // For Variation Products, show ONLY the selected variation's own main image + gallery images
+    if (product.productType === "variation" && activeMatchedVariant) {
+      if (activeMatchedVariant.imageUrl) list.push(activeMatchedVariant.imageUrl);
+      if (Array.isArray(activeMatchedVariant.gallery)) {
+        activeMatchedVariant.gallery.forEach((img) => {
+          if (img && !list.includes(img)) list.push(img);
+        });
+      }
       if (list.length > 0) return list;
     }
 
@@ -485,8 +487,8 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
       });
     }
 
-    // Include variant images in gallery if not already present
-    if (product.variants && Array.isArray(product.variants)) {
+    // Include variant images in gallery if not already present (for simple products only)
+    if (product.productType !== "variation" && product.variants && Array.isArray(product.variants)) {
       product.variants.forEach((v) => {
         if (v.imageUrl && !list.includes(v.imageUrl)) {
           list.push(v.imageUrl);
@@ -495,7 +497,7 @@ export default function ProductDetailClient({ initialId }: { initialId?: string 
     }
 
     return list;
-  }, [product]);
+  }, [product, activeMatchedVariant]);
 
   const handleNextImage = () => {
     if (!gallery.length) return;

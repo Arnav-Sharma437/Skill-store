@@ -14,6 +14,7 @@ export interface IProductVariant {
   inStock?: boolean;
   stockQuantity?: number;
   imageUrl?: string;
+  gallery?: string[];
   title?: string;
   description?: string[];
   specifications?: string[];
@@ -71,6 +72,7 @@ const ProductVariantSchema: Schema = new Schema(
     inStock: { type: Boolean, default: true },
     stockQuantity: { type: Number, default: 10 },
     imageUrl: { type: String, default: "" },
+    gallery: { type: [String], default: [] },
     title: { type: String, default: "" },
     description: { type: [String], default: [] },
     specifications: { type: [String], default: [] },

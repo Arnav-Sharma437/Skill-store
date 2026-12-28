@@ -62,6 +62,7 @@ export interface IAdminVariant {
   inStock?: boolean;
   stockQuantity?: number | string;
   imageUrl: string;
+  gallery?: string[];
   title?: string;
   description?: string[];
   specifications?: string[];
@@ -857,6 +858,27 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleVariantGalleryUpload = async (file: File, index: number) => {
+    setUploadingVariantIndex(index);
+    try {
+      const uploadedUrl = await uploadCustomMedia(file, "skill-store/products/variants");
+      if (uploadedUrl) {
+        setProductForm((prev) => {
+          const nextVariants = [...prev.variants];
+          if (nextVariants[index]) {
+            const existingGallery = Array.isArray(nextVariants[index].gallery) ? nextVariants[index].gallery! : [];
+            nextVariants[index] = { ...nextVariants[index], gallery: [...existingGallery, uploadedUrl] };
+          }
+          return { ...prev, variants: nextVariants };
+        });
+      }
+    } catch (err) {
+      console.error("Variant gallery upload failed:", err);
+    } finally {
+      setUploadingVariantIndex(null);
+    }
+  };
+
   const addVariantRow = (type: "degree" | "size" | "style" | "general" = "general", name: string = "") => {
     setProductForm((prev) => ({
       ...prev,
@@ -1207,6 +1229,7 @@ export default function AdminDashboard() {
         inStock: v.inStock !== false,
         stockQuantity: v.stockQuantity !== undefined ? v.stockQuantity.toString() : "10",
         imageUrl: v.imageUrl || "",
+        gallery: Array.isArray(v.gallery) ? v.gallery : [],
         title: v.title || "",
         descriptionText: Array.isArray(v.description) ? v.description.join("\n") : "",
         specificationsText: Array.isArray(v.specifications) ? v.specifications.join("\n") : "",
@@ -1265,6 +1288,7 @@ export default function AdminDashboard() {
         inStock: v.inStock !== false && (v.stockQuantity === undefined || Number(v.stockQuantity) > 0),
         stockQuantity: v.stockQuantity !== undefined && v.stockQuantity !== "" ? Number(v.stockQuantity) : 10,
         imageUrl: (v.imageUrl || "").trim(),
+        gallery: Array.isArray(v.gallery) ? v.gallery.map((g) => String(g).trim()).filter(Boolean) : [],
         title: (v.title || "").trim(),
         description: (v.descriptionText || "").split("\n").map((s) => s.trim()).filter(Boolean),
         specifications: (v.specificationsText || "").split("\n").map((s) => s.trim()).filter(Boolean),
@@ -5657,6 +5681,60 @@ export default function AdminDashboard() {
                                   onChange={(e) => updateVariantField(index, "whatsInBoxText", e.target.value)}
                                 />
                               </div>
+                            </div>
+
+                            {/* Per-Variation Gallery Images */}
+                            <div style={{ background: "#ffffff", border: "1px dashed #7dd3fc", borderRadius: "8px", padding: "10px" }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
+                                <span style={{ fontSize: "11.5px", fontWeight: "800", color: "#0369a1" }}>
+                                  🖼️ Variation #{index + 1} Gallery Images ({(variant.gallery || []).length})
+                                </span>
+                                <label className={styles.uploadBtn} style={{ fontSize: "11px", padding: "4px 10px" }}>
+                                  {uploadingVariantIndex === index ? "Uploading..." : "+ Add Gallery Photo"}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    style={{ display: "none" }}
+                                    disabled={uploadingVariantIndex === index}
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) handleVariantGalleryUpload(file, index);
+                                      e.target.value = "";
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              {Array.isArray(variant.gallery) && variant.gallery.length > 0 ? (
+                                <div className={styles.galleryThumbGrid}>
+                                  {variant.gallery.map((gUrl, gIdx) => (
+                                    <div key={`${gUrl}-${gIdx}`} className={styles.galleryThumbCard}>
+                                      <Image
+                                        src={optimizeAdminPreview(gUrl)}
+                                        alt={`Variation ${index + 1} Gallery ${gIdx + 1}`}
+                                        width={66}
+                                        height={66}
+                                        loading="lazy"
+                                        style={{ objectFit: "contain" }}
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const nextGallery = (variant.gallery || []).filter((_, i) => i !== gIdx);
+                                          updateVariantField(index, "gallery", nextGallery);
+                                        }}
+                                        className={styles.removeGalleryBtn}
+                                        title="Remove gallery image"
+                                      >
+                                        &times;
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <div style={{ fontSize: "11px", color: "#64748b" }}>
+                                  No extra gallery images yet. Only the main image of Variation #{index + 1} will show until you add more photos here.
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}
