@@ -236,8 +236,10 @@ export default function CartPage() {
   const discountAmount = appliedCoupon ? appliedCoupon.discount : 0;
   const gst = 0; // Tax is already included in all product prices
   const grandTotal = Math.max(0, subtotal - discountAmount);
-  const advanceAmount = paymentMode === "partial_cod" ? Math.max(1, Math.round(grandTotal * 0.3)) : grandTotal;
-  const codBalance = paymentMode === "partial_cod" ? Math.max(0, grandTotal - advanceAmount) : 0;
+  const partialAdvancePreview = Math.max(1, Math.round(grandTotal * 0.3));
+  const partialCodBalancePreview = Math.max(0, grandTotal - partialAdvancePreview);
+  const advanceAmount = paymentMode === "partial_cod" ? partialAdvancePreview : grandTotal;
+  const codBalance = paymentMode === "partial_cod" ? partialCodBalancePreview : 0;
 
   const getVisitorId = () => {
     if (typeof window === "undefined") return "anonymous";
@@ -999,7 +1001,7 @@ export default function CartPage() {
                           </span>
                         </div>
                         <div style={{ fontSize: "11.5px", color: "#475569", marginTop: "2px" }}>
-                          Pay <strong>Rs. {advanceAmount.toLocaleString("en-IN")}</strong> online now &amp; <strong>Rs. {codBalance.toLocaleString("en-IN")}</strong> on delivery
+                          Pay <strong>Rs. {partialAdvancePreview.toLocaleString("en-IN")}</strong> online now &amp; <strong>Rs. {partialCodBalancePreview.toLocaleString("en-IN")}</strong> on delivery
                         </div>
                       </div>
                     </label>
