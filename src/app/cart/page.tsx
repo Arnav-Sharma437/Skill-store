@@ -1000,9 +1000,11 @@ export default function CartPage() {
                             30% NOW • 70% COD
                           </span>
                         </div>
-                        <div style={{ fontSize: "11.5px", color: "#475569", marginTop: "2px" }}>
-                          Pay <strong>Rs. {partialAdvancePreview.toLocaleString("en-IN")}</strong> online now &amp; <strong>Rs. {partialCodBalancePreview.toLocaleString("en-IN")}</strong> on delivery
-                        </div>
+                        {paymentMode === "partial_cod" && (
+                          <div style={{ fontSize: "11.5px", color: "#475569", marginTop: "2px" }}>
+                            Pay <strong>Rs. {partialAdvancePreview.toLocaleString("en-IN")}</strong> online now &amp; <strong>Rs. {partialCodBalancePreview.toLocaleString("en-IN")}</strong> on delivery
+                          </div>
+                        )}
                       </div>
                     </label>
                   </div>
