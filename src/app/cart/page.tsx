@@ -694,19 +694,6 @@ export default function CartPage() {
 
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "4px" }}>
                         <span className={styles.itemPrice}>Rs. {item.price.toLocaleString("en-IN")}.00</span>
-                        {typeof item.stockQuantity === "number" && (
-                          <span style={{
-                            fontSize: "11px",
-                            fontWeight: 700,
-                            color: item.stockQuantity <= 5 ? "#b45309" : "#166534",
-                            background: item.stockQuantity <= 5 ? "#fef3c7" : "#f0fdf4",
-                            border: `1px solid ${item.stockQuantity <= 5 ? "#fde68a" : "#bbf7d0"}`,
-                            padding: "1px 6px",
-                            borderRadius: "4px"
-                          }}>
-                            {item.stockQuantity <= 5 ? `⚡ ${item.stockQuantity} left` : `📦 ${item.stockQuantity} in stock`}
-                          </span>
-                        )}
                       </div>
                     </div>
 
