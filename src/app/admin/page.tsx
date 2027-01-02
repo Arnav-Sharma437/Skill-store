@@ -1518,6 +1518,21 @@ export default function AdminDashboard() {
     }));
   };
 
+  const handleUpdateSubCategory = (index: number, field: "name" | "id", value: string) => {
+    setCategoryForm((prev) => {
+      const list = [...prev.subcategories];
+      if (!list[index]) return prev;
+      list[index] = {
+        ...list[index],
+        [field]: field === "id" ? value.toLowerCase().replace(/[^a-z0-9-]+/g, "-") : value,
+      };
+      return {
+        ...prev,
+        subcategories: list,
+      };
+    });
+  };
+
   const handleMoveSubCategory = (index: number, direction: "up" | "down") => {
     setCategoryForm((prev) => {
       const list = [...prev.subcategories];
@@ -6343,13 +6358,26 @@ export default function AdminDashboard() {
                 {categoryForm.subcategories.length > 0 ? (
                   <div className={styles.subCatOrderList}>
                     {categoryForm.subcategories.map((sub, idx) => (
-                      <div key={sub.id} className={styles.subCatOrderItem}>
-                        <div className={styles.subCatOrderLeft}>
+                      <div key={idx} className={styles.subCatOrderItem}>
+                        <div className={styles.subCatOrderLeft} style={{ flex: 1, minWidth: 0, flexWrap: "wrap", gap: "6px" }}>
                           <span className={styles.subCatOrderBadge}>#{idx + 1}</span>
-                          <span className={styles.subCatOrderName}>
-                            <strong>{sub.name}</strong>
-                            <code className={styles.subCatOrderSlug}>({sub.id})</code>
-                          </span>
+                          <input
+                            type="text"
+                            value={sub.name}
+                            onChange={(e) => handleUpdateSubCategory(idx, "name", e.target.value)}
+                            placeholder="Sub-category Name"
+                            className={styles.subCatInput}
+                            style={{ flex: "1 1 160px", padding: "6px 10px", fontSize: "13px", fontWeight: 600 }}
+                          />
+                          <input
+                            type="text"
+                            value={sub.id}
+                            onChange={(e) => handleUpdateSubCategory(idx, "id", e.target.value)}
+                            placeholder="slug"
+                            className={styles.subCatInput}
+                            style={{ flex: "0 1 140px", padding: "6px 10px", fontSize: "12px", fontFamily: "monospace", color: "#475569" }}
+                            title="Sub-category URL Slug"
+                          />
                         </div>
                         <div className={styles.subCatOrderControls}>
                           <button
