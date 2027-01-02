@@ -1257,6 +1257,7 @@ export default function AdminDashboard() {
 
     const payload = {
       id: productForm.id.trim(),
+      originalId: editingProduct ? editingProduct.id : undefined,
       productType: productForm.productType === "variation" ? "variation" : "simple",
       variationHeading: (productForm.variationHeading || "Select Variation").trim(),
       title: productForm.title.trim(),
@@ -4856,7 +4857,6 @@ export default function AdminDashboard() {
                       value={productForm.id}
                       onChange={(e) => setProductForm({ ...productForm, id: e.target.value })}
                       required
-                      disabled={!!editingProduct}
                     />
                   </div>
 

@@ -107,6 +107,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       id,
+      originalId,
       productType,
       variationHeading,
       title,
@@ -203,6 +204,7 @@ export async function PUT(req: NextRequest) {
     const body = await req.json();
     const {
       id,
+      originalId,
       productType,
       variationHeading,
       title,
@@ -236,11 +238,26 @@ export async function PUT(req: NextRequest) {
       couponIsActive,
     } = body;
 
-    if (!id) {
+    if (!id || !id.trim()) {
       return NextResponse.json({ success: false, error: "Missing product ID" }, { status: 400 });
     }
 
+    const newId = id.trim();
+    const lookupId = originalId ? String(originalId).trim() : newId;
+
     const updateFields: Record<string, unknown> = {};
+
+    if (newId !== lookupId) {
+      const existingWithNewId = await Product.findOne({ id: newId });
+      if (existingWithNewId) {
+        return NextResponse.json(
+          { success: false, error: `Another product with SKU "${newId}" already exists.` },
+          { status: 400 }
+        );
+      }
+      updateFields.id = newId;
+      updateFields.sku = newId;
+    }
 
     if (title !== undefined) updateFields.title = title.trim();
     if (productType !== undefined) updateFields.productType = productType === "variation" ? "variation" : "simple";
@@ -309,7 +326,7 @@ export async function PUT(req: NextRequest) {
 
 
     const updatedProduct = await Product.findOneAndUpdate(
-      { id },
+      { id: lookupId },
       { $set: updateFields },
       { new: true }
     );
